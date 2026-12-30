@@ -11,7 +11,7 @@ const { runImport } = require('../../scripts/import-placement-data');
 
 const generateToken = (id) => {
   return jwt.sign(
-    { id },
+    { id, role: 'admin' },
     process.env.JWT_SECRET || 'placement_portal_jwt_secret_secure_key_2026',
     { expiresIn: '7d' }
   );

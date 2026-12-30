@@ -55,6 +55,12 @@ const userEventSchema = new mongoose.Schema(
       default: Date.now,
       index: true,
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
   },
   {
     timestamps: true,

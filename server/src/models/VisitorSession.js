@@ -85,6 +85,12 @@ const visitorSessionSchema = new mongoose.Schema(
       type: String,
       default: 'Unknown',
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
   },
   {
     timestamps: true,

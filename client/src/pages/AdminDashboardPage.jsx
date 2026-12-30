@@ -44,6 +44,7 @@ import { Badge } from '../components/Badge';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { AlumniAvatar } from '../components/AlumniAvatar';
+import { UserManagementPanel } from '../components/admin/UserManagementPanel';
 
 const MATERIAL_CATEGORIES = [
   'DSA & Problem Solving',
@@ -58,7 +59,7 @@ const MATERIAL_CATEGORIES = [
 export const AdminDashboardPage = () => {
   const { admin, updateAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const validTabs = ['companies', 'materials', 'alumni', 'review', 'reports', 'settings'];
+  const validTabs = ['companies', 'users', 'materials', 'alumni', 'review', 'reports', 'settings'];
   const initialTab = searchParams.get('tab') || 'review';
   const [activeTab, setActiveTab] = useState(validTabs.includes(initialTab) ? initialTab : 'review');
 
@@ -772,6 +773,18 @@ export const AdminDashboardPage = () => {
         </button>
 
         <button
+          onClick={() => switchTab('users')}
+          className={`px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition-colors cursor-pointer flex items-center gap-2 ${
+            activeTab === 'users'
+              ? 'border-blue-700 text-blue-700'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <UserCheck className="w-4 h-4" />
+          <span>Users</span>
+        </button>
+
+        <button
           onClick={() => switchTab('materials')}
           className={`px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition-colors cursor-pointer flex items-center gap-2 ${
             activeTab === 'materials'
@@ -848,6 +861,11 @@ export const AdminDashboardPage = () => {
         onChange={handleLogoFileChange}
         className="hidden"
       />
+
+      {/* TAB: User Management */}
+      {activeTab === 'users' && (
+        <UserManagementPanel onNotify={showNotification} />
+      )}
 
       {/* TAB 1: Companies & Logos Management */}
       {activeTab === 'companies' && (

@@ -9,19 +9,19 @@ import { api } from '../services/api';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { tracker } from '../services/tracker';
 
-const DIFF_STYLES = {
-  Easy:   { bg: '#f0fdf4', color: '#166534', border: '#bbf7d0', dot: '#22c55e' },
-  Medium: { bg: '#fffbeb', color: '#92400e', border: '#fde68a', dot: '#f59e0b' },
-  Hard:   { bg: '#fef2f2', color: '#991b1b', border: '#fecaca', dot: '#ef4444' },
+const DIFF_CLASS = {
+  Easy:   'diff-pill diff-easy',
+  Medium: 'diff-pill diff-medium',
+  Hard:   'diff-pill diff-hard',
 };
 
 const PLATFORM_STYLES = {
-  LeetCode:      { bg: '#2563eb', hover: '#1d4ed8' },
-  GeeksforGeeks: { bg: '#16a34a', hover: '#15803d' },
-  HackerRank:    { bg: '#059669', hover: '#047857' },
+  LeetCode:       { bg: '#2563eb', hover: '#1d4ed8' },
+  GeeksforGeeks:  { bg: '#16a34a', hover: '#15803d' },
+  HackerRank:     { bg: '#059669', hover: '#047857' },
   'SQL-Practice': { bg: '#0369a1', hover: '#075985' },
-  InterviewBit:  { bg: '#7c3aed', hover: '#6d28d9' },
-  CodeChef:      { bg: '#b45309', hover: '#92400e' },
+  InterviewBit:   { bg: '#7c3aed', hover: '#6d28d9' },
+  CodeChef:       { bg: '#b45309', hover: '#92400e' },
 };
 
 export const CodingWorkspacePage = () => {
@@ -72,7 +72,7 @@ export const CodingWorkspacePage = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+      <div style={{ background: 'var(--bg-page)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
         <LoadingSpinner message="Loading question..." />
       </div>
     );
@@ -80,21 +80,16 @@ export const CodingWorkspacePage = () => {
 
   if (error || !question) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', padding: '2rem' }}>
-        <div style={{ maxWidth: 400, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 20, padding: '2.5rem', textAlign: 'center', boxShadow: '0 4px 20px rgb(0 0 0 / 0.06)' }}>
-          <div style={{ width: 52, height: 52, background: '#fef2f2', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
-            <AlertCircle style={{ width: 24, height: 24, color: '#dc2626' }} />
+      <div style={{ background: 'var(--bg-page)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', padding: '2rem' }}>
+        <div className="card" style={{ maxWidth: 400, padding: '2.5rem', textAlign: 'center', boxShadow: 'var(--shadow-lg)' }}>
+          <div style={{ width: 52, height: 52, background: 'var(--red-50)', borderRadius: 'var(--r-xl)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
+            <AlertCircle style={{ width: 24, height: 24, color: 'var(--red)' }} />
           </div>
-          <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827', marginBottom: '0.5rem' }}>Question Not Found</h2>
-          <p style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '1.5rem' }}>
+          <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-900)', marginBottom: '0.5rem' }}>Question Not Found</h2>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-500)', marginBottom: '1.5rem' }}>
             {error || 'This question does not exist or has been moved.'}
           </p>
-          <Link to="/practice" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
-            padding: '0.5rem 1.25rem', borderRadius: 10,
-            background: '#2563eb', color: '#fff',
-            fontSize: '0.875rem', fontWeight: 600, textDecoration: 'none',
-          }}>
+          <Link to="/practice" className="btn btn-navy btn-sm">
             <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Practice
           </Link>
         </div>
@@ -102,95 +97,63 @@ export const CodingWorkspacePage = () => {
     );
   }
 
-  const diff = DIFF_STYLES[question.difficulty] || DIFF_STYLES.Easy;
+  const diffClass = DIFF_CLASS[question.difficulty] || DIFF_CLASS.Easy;
   const platform = question.platform || 'LeetCode';
-  const platformStyle = PLATFORM_STYLES[platform] || { bg: '#374151', hover: '#1f2937' };
+  const platformStyle = PLATFORM_STYLES[platform] || { bg: 'var(--navy)', hover: 'var(--navy-light)' };
   const isVerified = question.companyTagSource === 'verified' || question.companyTagSource === 'gecr-pyq' || question.companyTagSource === 'verified-pyq';
   const categoryHref = question.category === 'SQL' ? '/practice/sql' : '/practice/dsa';
   const nav = question.navigation || {};
 
   return (
-    <div style={{ background: '#f9fafb', minHeight: '100vh', padding: '1.5rem 0 3rem' }}>
-      <div className="container" style={{ maxWidth: 860 }}>
+    <div style={{ background: 'var(--bg-page)', minHeight: '100vh', padding: '1.75rem 0 3.5rem' }} className="page-fade-in">
+      <div className="container" style={{ maxWidth: 880 }}>
         {/* Breadcrumb + Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div className="breadcrumb">
-            <Link to="/practice" className="">Practice</Link>
-            <span style={{ color: '#d1d5db' }}>/</span>
-            <Link to={categoryHref}>{question.category}</Link>
-            <span style={{ color: '#d1d5db' }}>/</span>
-            <span className="current" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-500)' }}>
+            <Link to="/practice" style={{ color: 'var(--text-500)' }}>Practice</Link>
+            <span style={{ color: 'var(--text-300)' }}>/</span>
+            <Link to={categoryHref} style={{ color: 'var(--text-500)' }}>{question.category}</Link>
+            <span style={{ color: 'var(--text-300)' }}>/</span>
+            <span style={{ color: 'var(--text-900)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>
               {question.title}
             </span>
           </div>
-          <button onClick={handleShare} style={{
-            display: 'flex', alignItems: 'center', gap: '0.375rem',
-            padding: '0.4rem 0.875rem', borderRadius: 8,
-            background: '#fff', border: '1px solid #e5e7eb',
-            fontSize: '0.75rem', fontWeight: 600, color: '#374151',
-            cursor: 'pointer', transition: 'all 0.12s',
-          }}>
-            {copied ? <><Check style={{ width: 13, height: 13, color: '#16a34a' }} />Copied!</> : <><Share2 style={{ width: 13, height: 13 }} />Share</>}
+          <button onClick={handleShare} className="btn btn-outline btn-sm" style={{ background: '#fff', fontSize: '0.75rem' }}>
+            {copied ? <><Check style={{ width: 13, height: 13, color: 'var(--green)' }} />Copied!</> : <><Share2 style={{ width: 13, height: 13 }} />Share</>}
           </button>
         </div>
 
-        {/* Main Card */}
-        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 12px rgb(0 0 0 / 0.05)' }}>
+        {/* Main Workspace Panel */}
+        <div className="workspace-panel" style={{ boxShadow: 'var(--shadow-md)' }}>
           {/* Question Header */}
-          <div style={{ padding: '2rem', borderBottom: '1px solid #f3f4f6' }}>
-            {/* Tags row */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                padding: '0.2rem 0.625rem', borderRadius: 999,
-                background: question.category === 'SQL' ? '#f0f9ff' : '#f5f3ff',
-                color: question.category === 'SQL' ? '#0369a1' : '#7c3aed',
-                border: `1px solid ${question.category === 'SQL' ? '#bae6fd' : '#ddd6fe'}`,
-                fontSize: '0.75rem', fontWeight: 700,
-              }}>
+          <div className="workspace-panel-header" style={{ background: '#fff', padding: '1.75rem 2rem', flexDirection: 'column', alignItems: 'flex-start', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+              <span className={`badge ${question.category === 'SQL' ? 'badge-sky' : 'badge-purple'}`}>
                 {question.category === 'SQL' ? <Database style={{ width: 11, height: 11 }} /> : <Code2 style={{ width: 11, height: 11 }} />}
                 {question.category === 'DSA' && question.topic ? `DSA · ${question.topic}` : question.category}
               </span>
 
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                padding: '0.2rem 0.625rem', borderRadius: 999,
-                background: diff.bg, color: diff.color, border: `1px solid ${diff.border}`,
-                fontSize: '0.75rem', fontWeight: 700,
-              }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: diff.dot }} />
+              <span className={diffClass}>
                 {question.difficulty}
               </span>
 
               {isVerified && (
-                <span style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                  padding: '0.2rem 0.625rem', borderRadius: 999,
-                  background: '#f5f3ff', color: '#5b21b6', border: '1px solid #ddd6fe',
-                  fontSize: '0.7rem', fontWeight: 700,
-                }}>
+                <span className="badge badge-navy">
                   <ShieldCheck style={{ width: 11, height: 11 }} /> Verified GECR PYQ
                 </span>
               )}
             </div>
 
-            {/* Title */}
-            <h1 style={{ fontSize: 'clamp(1.25rem, 3vw, 1.75rem)', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em', lineHeight: 1.25, marginBottom: '0.875rem' }}>
+            <h1 style={{ fontSize: 'clamp(1.25rem, 3vw, 1.75rem)', fontWeight: 800, color: 'var(--text-900)', letterSpacing: '-0.025em', lineHeight: 1.25, margin: 0 }}>
               {question.title}
             </h1>
 
-            {/* Company tags */}
             {question.companyTags && question.companyTags.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 500 }}>Recruiting companies:</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-400)', fontWeight: 500 }}>Recruiting companies:</span>
                 {question.companyTags.map(c => (
-                  <span key={c} style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
-                    padding: '0.15rem 0.55rem', borderRadius: 6,
-                    background: '#fefce8', border: '1px solid #fde047',
-                    fontSize: '0.75rem', fontWeight: 600, color: '#854d0e',
-                  }}>
-                    🔥 {c}
+                  <span key={c} className="badge badge-amber" style={{ fontSize: '0.7rem' }}>
+                    {c}
                   </span>
                 ))}
               </div>
@@ -198,61 +161,59 @@ export const CodingWorkspacePage = () => {
           </div>
 
           {/* Body */}
-          <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {/* Interview Context */}
+          <div style={{ padding: '1.75rem 2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {question.interviewContext && !/excel/i.test(question.interviewContext) && (
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '1rem 1.125rem', borderRadius: 12, background: '#eff6ff', border: '1px solid #bfdbfe' }}>
-                <Building2 style={{ width: 16, height: 16, color: '#2563eb', flexShrink: 0, marginTop: 1 }} />
+              <div className="info-box info-box-blue">
+                <Building2 style={{ width: 16, height: 16, flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#1e40af', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
+                  <div style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.2rem' }}>
                     Placement Context
                   </div>
-                  <p style={{ fontSize: '0.875rem', color: '#1e3a8a', lineHeight: 1.6, margin: 0 }}>
+                  <p style={{ fontSize: '0.875rem', lineHeight: 1.6, margin: 0 }}>
                     {question.interviewContext}
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Problem Statement */}
             <div>
-              <h2 style={{ fontSize: '0.7rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.625rem' }}>
+              <h2 style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--text-400)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.625rem' }}>
                 Problem Description
               </h2>
               <div style={{
-                fontSize: '0.9375rem', color: '#374151', lineHeight: 1.75,
-                whiteSpace: 'pre-wrap', fontFamily: 'inherit',
-                background: '#f9fafb', padding: '1.25rem', borderRadius: 12,
-                border: '1px solid #f3f4f6',
+                fontSize: '0.9375rem', color: 'var(--text-700)', lineHeight: 1.75,
+                whiteSpace: 'pre-wrap',
+                background: 'var(--bg-section)', padding: '1.25rem', borderRadius: 'var(--r-lg)',
+                border: '1px solid var(--border-light)',
               }}>
                 {question.statement}
               </div>
             </div>
 
-            {/* Constraints */}
             {question.constraints && (
               <div>
-                <h3 style={{ fontSize: '0.7rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--text-400)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>
                   Constraints
                 </h3>
-                <div className="code-block">{question.constraints}</div>
+                <div className="mono" style={{ background: 'var(--bg-section)', padding: '0.875rem 1rem', borderRadius: 'var(--r-lg)', border: '1px solid var(--border-light)', fontSize: '0.8125rem', color: 'var(--text-700)' }}>
+                  {question.constraints}
+                </div>
               </div>
             )}
 
-            {/* Examples */}
             {question.examples && question.examples.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '0.7rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.625rem' }}>
+                <h3 style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--text-400)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.625rem' }}>
                   Examples
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   {question.examples.map((ex, i) => (
-                    <div key={i} style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1rem', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.8125rem' }}>
-                      <div style={{ color: '#9ca3af', fontSize: '0.7rem', fontWeight: 700, marginBottom: '0.5rem' }}>Example {i + 1}</div>
-                      <div><span style={{ color: '#6b7280' }}>Input: </span><span style={{ color: '#1d4ed8', fontWeight: 600 }}>{ex.input}</span></div>
-                      <div><span style={{ color: '#6b7280' }}>Output: </span><span style={{ color: '#15803d', fontWeight: 600 }}>{ex.output}</span></div>
+                    <div key={i} className="mono" style={{ background: 'var(--bg-section)', border: '1px solid var(--border-light)', borderRadius: 'var(--r-lg)', padding: '1rem', fontSize: '0.8125rem' }}>
+                      <div style={{ color: 'var(--text-400)', fontSize: '0.6875rem', fontWeight: 700, marginBottom: '0.45rem' }}>Example {i + 1}</div>
+                      <div><span style={{ color: 'var(--text-500)' }}>Input: </span><span style={{ color: 'var(--blue)', fontWeight: 600 }}>{ex.input}</span></div>
+                      <div><span style={{ color: 'var(--text-500)' }}>Output: </span><span style={{ color: 'var(--green)', fontWeight: 600 }}>{ex.output}</span></div>
                       {ex.explanation && (
-                        <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid #e5e7eb', color: '#6b7280', fontFamily: 'Inter, sans-serif', fontSize: '0.8125rem' }}>
+                        <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-light)', color: 'var(--text-500)', fontFamily: 'Inter, sans-serif', fontSize: '0.8125rem' }}>
                           <span style={{ fontWeight: 600 }}>Explanation: </span>{ex.explanation}
                         </div>
                       )}
@@ -266,19 +227,19 @@ export const CodingWorkspacePage = () => {
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               flexWrap: 'wrap', gap: '1rem',
-              padding: '1.25rem 1.5rem', borderRadius: 14,
-              background: '#f9fafb', border: '1px solid #e5e7eb',
-              marginTop: '0.5rem',
+              padding: '1.25rem 1.5rem', borderRadius: 'var(--r-xl)',
+              background: 'var(--bg-section)', border: '1px solid var(--border-light)',
+              marginTop: '0.25rem',
             }}>
               <div>
-                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.25rem' }}>
+                <div style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--text-400)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>
                   Solve on Platform
                 </div>
-                <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a' }}>
+                <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-900)' }}>
                   Practice this problem on{' '}
                   <span style={{ color: platformStyle.bg }}>{platform}</span>
                 </div>
-                <p style={{ fontSize: '0.8125rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+                <p style={{ fontSize: '0.8125rem', color: 'var(--text-500)', marginTop: '0.2rem' }}>
                   Opens the official problem with full test suite and online editor.
                 </p>
               </div>
@@ -294,21 +255,18 @@ export const CodingWorkspacePage = () => {
                       url: question.externalUrl,
                     });
                   }}
+                  className="btn"
                   style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                    padding: '0.75rem 1.5rem', borderRadius: 12,
-                    background: platformStyle.bg, color: '#fff',
-                    fontSize: '0.9375rem', fontWeight: 700, textDecoration: 'none',
-                    flexShrink: 0, transition: 'all 0.15s',
-                    boxShadow: `0 4px 14px ${platformStyle.bg}40`,
+                    background: platformStyle.bg,
+                    color: '#fff',
+                    borderColor: platformStyle.bg,
+                    flexShrink: 0,
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.background = platformStyle.hover; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = platformStyle.bg; e.currentTarget.style.transform = 'translateY(0)'; }}
                 >
                   Solve on {platform} <ExternalLink style={{ width: 15, height: 15 }} />
                 </a>
               ) : (
-                <div style={{ fontSize: '0.8125rem', color: '#9ca3af', padding: '0.5rem 1rem', background: '#e5e7eb', borderRadius: 10 }}>
+                <div className="badge badge-gray" style={{ padding: '0.5rem 1rem' }}>
                   Link pending verification
                 </div>
               )}
@@ -318,22 +276,19 @@ export const CodingWorkspacePage = () => {
 
         {/* Prev / Next Navigation */}
         {(nav.prev || nav.next) && (
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+          <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
             {nav.prev ? (
               <Link to={`/practice/${nav.prev.slug}`}
+                className="card card-interactive"
                 style={{
-                  flex: 1, display: 'flex', alignItems: 'center', gap: '0.75rem',
-                  padding: '0.875rem 1.125rem', borderRadius: 12,
-                  background: '#fff', border: '1px solid #e5e7eb',
-                  textDecoration: 'none', color: '#374151', transition: 'all 0.15s',
+                  flex: 1, minWidth: 220, display: 'flex', alignItems: 'center', gap: '0.75rem',
+                  padding: '0.875rem 1.125rem', textDecoration: 'none',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = '#d1d5db'; e.currentTarget.style.boxShadow = '0 2px 8px rgb(0 0 0 / 0.06)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
               >
-                <ChevronLeft style={{ width: 18, height: 18, color: '#9ca3af', flexShrink: 0 }} />
+                <ChevronLeft style={{ width: 18, height: 18, color: 'var(--text-400)', flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Previous</div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--text-400)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Previous</div>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {nav.prev.title}
                   </div>
                 </div>
@@ -341,22 +296,19 @@ export const CodingWorkspacePage = () => {
             ) : <div style={{ flex: 1 }} />}
             {nav.next ? (
               <Link to={`/practice/${nav.next.slug}`}
+                className="card card-interactive"
                 style={{
-                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem',
-                  padding: '0.875rem 1.125rem', borderRadius: 12,
-                  background: '#fff', border: '1px solid #e5e7eb',
-                  textDecoration: 'none', color: '#374151', transition: 'all 0.15s', textAlign: 'right',
+                  flex: 1, minWidth: 220, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem',
+                  padding: '0.875rem 1.125rem', textDecoration: 'none', textAlign: 'right',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = '#d1d5db'; e.currentTarget.style.boxShadow = '0 2px 8px rgb(0 0 0 / 0.06)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Next</div>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--text-400)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Next</div>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {nav.next.title}
                   </div>
                 </div>
-                <ChevronRight style={{ width: 18, height: 18, color: '#9ca3af', flexShrink: 0 }} />
+                <ChevronRight style={{ width: 18, height: 18, color: 'var(--text-400)', flexShrink: 0 }} />
               </Link>
             ) : <div style={{ flex: 1 }} />}
           </div>

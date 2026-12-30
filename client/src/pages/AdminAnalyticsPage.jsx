@@ -47,6 +47,7 @@ const DATE_RANGES = [
 export const AdminAnalyticsPage = () => {
   // Filter States
   const [range, setRange] = useState('7d');
+  const [granularity, setGranularity] = useState('daily');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
 
@@ -82,6 +83,7 @@ export const AdminAnalyticsPage = () => {
   const [searchesData, setSearchesData] = useState(null);
   const [engagementData, setEngagementData] = useState(null);
   const [journeysData, setJourneysData] = useState(null);
+  const [userActivityData, setUserActivityData] = useState(null);
   const [extraLoading, setExtraLoading] = useState(false);
 
   const showNotification = (msg) => {
@@ -108,7 +110,7 @@ export const AdminAnalyticsPage = () => {
         sourcesRes,
       ] = await Promise.all([
         api.getAnalyticsOverview(params),
-        api.getAnalyticsTrends(params),
+        api.getAnalyticsTrends({ ...params, granularity }),
         api.getAnalyticsPages(params),
         api.getAnalyticsDevices(params),
         api.getAnalyticsGeo(params),
@@ -126,7 +128,7 @@ export const AdminAnalyticsPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [range, customStart, customEnd]);
+  }, [range, granularity, customStart, customEnd]);
 
   // ── Fetch Visitors List ───────────────────────────────────────────────────
   const loadVisitors = useCallback(async () => {
@@ -169,14 +171,16 @@ export const AdminAnalyticsPage = () => {
         params.startDate = customStart;
         params.endDate = customEnd;
       }
-      const [searchRes, engRes, journeyRes] = await Promise.all([
+      const [searchRes, engRes, journeyRes, userActRes] = await Promise.all([
         api.getAnalyticsSearches(params),
         api.getAnalyticsEngagement(params),
         api.getAnalyticsJourneys(params),
+        api.getAnalyticsUserActivity(params),
       ]);
       if (searchRes.success) setSearchesData(searchRes.data);
       if (engRes.success) setEngagementData(engRes.data);
       if (journeyRes.success) setJourneysData(journeyRes.data);
+      if (userActRes.success) setUserActivityData(userActRes.data);
     } catch (err) {
       console.error('Extra analytics error:', err);
     } finally {
@@ -246,9 +250,8 @@ export const AdminAnalyticsPage = () => {
     const isPos = delta > 0;
     return (
       <span
-        className={`flex items-center gap-0.5 font-bold ${
-          isPos ? 'text-emerald-600' : 'text-rose-600'
-        }`}
+        className={`flex items-center gap-0.5 font-bold ${isPos ? 'text-emerald-600' : 'text-rose-600'
+          }`}
       >
         {isPos ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
         {isPos ? `+${delta}%` : `${delta}%`} vs prev
@@ -329,11 +332,10 @@ export const AdminAnalyticsPage = () => {
             <button
               key={r.value}
               onClick={() => setRange(r.value)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                range === r.value
-                  ? 'bg-blue-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${range === r.value
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+                }`}
             >
               {r.label}
             </button>
@@ -367,9 +369,10 @@ export const AdminAnalyticsPage = () => {
       </div>
 
       {/* ── MAIN ANALYTICS TABS ─────────────────────────────────── */}
-      <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-6 w-fit">
+      <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-6 w-fit overflow-x-auto max-w-full">
         {[
           { id: 'overview', label: 'Traffic Overview' },
+          { id: 'user_activity', label: 'Authenticated Users' },
           { id: 'searches', label: 'Search Intelligence' },
           { id: 'engagement', label: 'Practice & Feature Engagement' },
           { id: 'journeys', label: 'User Journeys' },
@@ -377,11 +380,10 @@ export const AdminAnalyticsPage = () => {
           <button
             key={tab.id}
             onClick={() => setActiveMainTab(tab.id)}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              activeMainTab === tab.id
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${activeMainTab === tab.id
+              ? 'bg-white text-slate-900 shadow-2xs'
+              : 'text-slate-500 hover:text-slate-800'
+              }`}
           >
             {tab.label}
           </button>
@@ -391,436 +393,556 @@ export const AdminAnalyticsPage = () => {
       {activeMainTab === 'overview' && (
         <>
 
-      {/* ── REAL-TIME MONITORING WIDGET ───────────────────────────────────── */}
-      <RealtimeWidget />
+          {/* ── REAL-TIME MONITORING WIDGET ───────────────────────────────────── */}
+          <RealtimeWidget />
 
-      {/* ── OVERVIEW METRIC CARDS (8 CARDS) ───────────────────────────────── */}
-      {overview && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {/* Card 1: Total Visitors */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Total Sessions</span>
-              <Users className="w-4 h-4 text-blue-600" />
+          {/* ── OVERVIEW METRIC CARDS (8 CARDS) ───────────────────────────────── */}
+          {overview && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {/* Card 1: Total Visitors */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Total Sessions</span>
+                  <Users className="w-4 h-4 text-blue-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.totalVisitors.value}
+                </span>
+                <div className="text-[11px]">{formatDelta(overview.totalVisitors.change)}</div>
+              </div>
+
+              {/* Card 2: Unique Visitors */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Unique Visitors</span>
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.uniqueVisitors.value}
+                </span>
+                <div className="text-[11px]">{formatDelta(overview.uniqueVisitors.change)}</div>
+              </div>
+
+              {/* Card 3: Total Page Views */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Total Page Views</span>
+                  <Eye className="w-4 h-4 text-indigo-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.totalPageViews.value}
+                </span>
+                <div className="text-[11px]">{formatDelta(overview.totalPageViews.change)}</div>
+              </div>
+
+              {/* Card 4: Active Visitors */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Active Right Now</span>
+                  <Activity className="w-4 h-4 text-emerald-500 animate-pulse" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.activeVisitors.value}
+                </span>
+                <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active (last 5 min)
+                </span>
+              </div>
+
+              {/* Card 5: Returning Visitors */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Returning Visitors</span>
+                  <RefreshCw className="w-4 h-4 text-purple-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.returningVisitors.value}
+                </span>
+                <span className="text-[11px] text-purple-700 font-medium">
+                  {overview.uniqueVisitors.value > 0
+                    ? Math.round((overview.returningVisitors.value / overview.uniqueVisitors.value) * 100)
+                    : 0}
+                  % of unique visitors
+                </span>
+              </div>
+
+              {/* Card 6: New Visitors */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">New Visitors</span>
+                  <TrendingUp className="w-4 h-4 text-sky-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.newVisitors.value}
+                </span>
+                <span className="text-[11px] text-sky-700 font-medium">
+                  First-time students
+                </span>
+              </div>
+
+              {/* Card 7: Avg Session Duration */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Avg Duration</span>
+                  <Clock className="w-4 h-4 text-amber-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {formatSeconds(overview.avgSessionDuration.value)}
+                </span>
+                <div className="text-[11px]">{formatDelta(overview.avgSessionDuration.change)}</div>
+              </div>
+
+              {/* Card 8: Bounce Rate */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Bounce Rate</span>
+                  <Share2 className="w-4 h-4 text-rose-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.bounceRate.value}%
+                </span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Single-page visits
+                </span>
+              </div>
+
+              {/* Card 9: Total Registered Users */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Registered Users</span>
+                  <Users className="w-4 h-4 text-blue-700" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.totalRegisteredUsers?.value ?? 0}
+                </span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  {overview.newRegisteredUsers?.value ?? 0} added in period
+                </span>
+              </div>
+
+              {/* Card 10: Active Users Today */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div className="flex items-center justify-between text-slate-400 mb-2">
+                  <span className="text-xs font-medium">Active Users Today</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                </div>
+                <span className="text-2xl font-bold text-slate-900 block mb-1">
+                  {overview.activeUsersToday?.value ?? 0}
+                </span>
+                <span className="text-[11px] text-emerald-700 font-medium">
+                  Logged-in student activity
+                </span>
+              </div>
             </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.totalVisitors.value}
-            </span>
-            <div className="text-[11px]">{formatDelta(overview.totalVisitors.change)}</div>
-          </div>
+          )}
 
-          {/* Card 2: Unique Visitors */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Unique Visitors</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          {/* ── CHARTS & GEO SECTION ──────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            {/* Left: Traffic Over Time (2 cols) */}
+            <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+                    Traffic & Engagement Over Time
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Page views and unique visitors trend across the selected timeline
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-[11px] font-semibold">
+                  {[
+                    { id: 'daily', label: 'Daily' },
+                    { id: 'weekly', label: 'Weekly' },
+                    { id: 'monthly', label: 'Monthly' },
+                  ].map((g) => (
+                    <button
+                      key={g.id}
+                      onClick={() => setGranularity(g.id)}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                        granularity === g.id
+                          ? 'bg-white text-slate-900 shadow-2xs'
+                          : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <AnalyticsChart data={trends.points} isHourly={trends.isHourly} />
             </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.uniqueVisitors.value}
-            </span>
-            <div className="text-[11px]">{formatDelta(overview.uniqueVisitors.change)}</div>
-          </div>
 
-          {/* Card 3: Total Page Views */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Total Page Views</span>
-              <Eye className="w-4 h-4 text-indigo-600" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.totalPageViews.value}
-            </span>
-            <div className="text-[11px]">{formatDelta(overview.totalPageViews.change)}</div>
-          </div>
-
-          {/* Card 4: Active Visitors */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Active Right Now</span>
-              <Activity className="w-4 h-4 text-emerald-500 animate-pulse" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.activeVisitors.value}
-            </span>
-            <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active (last 5 min)
-            </span>
-          </div>
-
-          {/* Card 5: Returning Visitors */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Returning Visitors</span>
-              <RefreshCw className="w-4 h-4 text-purple-600" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.returningVisitors.value}
-            </span>
-            <span className="text-[11px] text-purple-700 font-medium">
-              {overview.uniqueVisitors.value > 0
-                ? Math.round((overview.returningVisitors.value / overview.uniqueVisitors.value) * 100)
-                : 0}
-              % of unique visitors
-            </span>
-          </div>
-
-          {/* Card 6: New Visitors */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">New Visitors</span>
-              <TrendingUp className="w-4 h-4 text-sky-600" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.newVisitors.value}
-            </span>
-            <span className="text-[11px] text-sky-700 font-medium">
-              First-time students
-            </span>
-          </div>
-
-          {/* Card 7: Avg Session Duration */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Avg Duration</span>
-              <Clock className="w-4 h-4 text-amber-600" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {formatSeconds(overview.avgSessionDuration.value)}
-            </span>
-            <div className="text-[11px]">{formatDelta(overview.avgSessionDuration.change)}</div>
-          </div>
-
-          {/* Card 8: Bounce Rate */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium">Bounce Rate</span>
-              <Share2 className="w-4 h-4 text-rose-600" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 block mb-1">
-              {overview.bounceRate.value}%
-            </span>
-            <span className="text-[11px] text-slate-500 font-medium">
-              Single-page visits
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* ── CHARTS & GEO SECTION ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Left: Traffic Over Time (2 cols) */}
-        <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 tracking-tight">
-                Traffic & Engagement Over Time
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Page views and unique visitors trend across the selected timeline
-              </p>
-            </div>
-          </div>
-
-          <AnalyticsChart data={trends.points} isHourly={trends.isHourly} />
-        </div>
-
-        {/* Right: Geographic Distribution (1 col) */}
-        <div className="lg:col-span-1">
-          <GeoAnalyticsCard
-            countries={geoStats.countries}
-            states={geoStats.states}
-            cities={geoStats.cities}
-          />
-        </div>
-      </div>
-
-      {/* ── SECONDARY BREAKDOWNS (DEVICES, BROWSERS, OS, SOURCES) ─────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <DonutDistribution
-          title="Devices"
-          items={deviceStats.devices}
-          icon={Monitor}
-        />
-        <DonutDistribution
-          title="Browsers"
-          items={deviceStats.browsers}
-          icon={Globe2}
-        />
-        <DonutDistribution
-          title="Operating Systems"
-          items={deviceStats.operatingSystems}
-          icon={Monitor}
-        />
-        <DonutDistribution
-          title="Traffic Sources"
-          items={trafficSources}
-          icon={Share2}
-        />
-      </div>
-
-      {/* ── TOP VISITED PAGES TABLE ───────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs mb-8 overflow-hidden">
-        <div className="p-5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900 tracking-tight">
-              Most Visited Pages
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Ranked by aggregate page views, unique visitors, and average dwell time
-            </p>
-          </div>
-          <span className="text-xs font-semibold text-slate-500">Top {pages.length} Pages</span>
-        </div>
-
-        {pages.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 text-xs">
-            No page visits logged for this date range
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
-                <tr>
-                  <th className="p-3.5 pl-6">Rank</th>
-                  <th className="p-3.5">Page URL & Title</th>
-                  <th className="p-3.5 text-right">Total Views</th>
-                  <th className="p-3.5 text-right">Unique Visitors</th>
-                  <th className="p-3.5 text-right">Avg Time Spent</th>
-                  <th className="p-3.5 pr-6 w-48">Traffic Share</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {pages.map((p, idx) => {
-                  const maxViews = pages[0]?.totalViews || 1;
-                  const pct = Math.round((p.totalViews / maxViews) * 100);
-
-                  return (
-                    <tr key={p.pageUrl || idx} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="p-3.5 pl-6 font-bold text-slate-400">#{idx + 1}</td>
-                      <td className="p-3.5">
-                        <div className="font-mono text-blue-700 font-semibold">{p.pageUrl}</div>
-                        <div className="text-[11px] text-slate-500 truncate max-w-sm">
-                          {p.pageTitle}
-                        </div>
-                      </td>
-                      <td className="p-3.5 text-right font-bold text-slate-900">{p.totalViews}</td>
-                      <td className="p-3.5 text-right text-slate-700">{p.uniqueVisitors}</td>
-                      <td className="p-3.5 text-right text-slate-800 font-mono">
-                        {formatSeconds(p.avgTimeSpent)}
-                      </td>
-                      <td className="p-3.5 pr-6">
-                        <div className="flex items-center gap-2">
-                          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-blue-600 transition-all duration-300"
-                              style={{ width: `${Math.max(4, pct)}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-[10px] font-bold text-slate-400 w-8 text-right">
-                            {pct}%
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* ── SEARCHABLE & PAGINATED DETAILED VISITOR ACTIVITY TABLE ─────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900 tracking-tight">
-              Detailed Visitor Audit Trail
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Searchable anonymous visitor logs, IP tracking, sessions, and individual drilldowns
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            {/* Search Input */}
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 absolute inset-y-0 left-3 my-auto text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPagination((prev) => ({ ...prev, page: 1 }));
-                }}
-                placeholder="Search ID, IP, location..."
-                className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            {/* Right: Geographic Distribution (1 col) */}
+            <div className="lg:col-span-1">
+              <GeoAnalyticsCard
+                countries={geoStats.countries}
+                states={geoStats.states}
+                cities={geoStats.cities}
               />
             </div>
+          </div>
 
-            {/* Sort Dropdown */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none"
-            >
-              <option value="lastVisit">Sort: Last Seen</option>
-              <option value="firstVisit">Sort: First Seen</option>
-              <option value="totalSessions">Sort: Sessions</option>
-              <option value="totalPageViews">Sort: Page Views</option>
-            </select>
+          {/* ── SECONDARY BREAKDOWNS (DEVICES, BROWSERS, OS, SOURCES) ─────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <DonutDistribution
+              title="Devices"
+              items={deviceStats.devices}
+              icon={Monitor}
+            />
+            <DonutDistribution
+              title="Browsers"
+              items={deviceStats.browsers}
+              icon={Globe2}
+            />
+            <DonutDistribution
+              title="Operating Systems"
+              items={deviceStats.operatingSystems}
+              icon={Monitor}
+            />
+            <DonutDistribution
+              title="Traffic Sources"
+              items={trafficSources}
+              icon={Share2}
+            />
           </div>
-        </div>
 
-        {tableLoading ? (
-          <div className="py-16 text-center text-slate-400 text-xs">
-            Loading visitor records...
+          {/* ── TOP VISITED PAGES TABLE ───────────────────────────────────────── */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs mb-8 overflow-hidden">
+            <div className="p-5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+                  Most Visited Pages
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Ranked by aggregate page views, unique visitors, and average dwell time
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-slate-500">Top {pages.length} Pages</span>
+            </div>
+
+            {pages.length === 0 ? (
+              <div className="py-12 text-center text-slate-400 text-xs">
+                No page visits logged for this date range
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="p-3.5 pl-6">Rank</th>
+                      <th className="p-3.5">Page URL & Title</th>
+                      <th className="p-3.5 text-right">Total Views</th>
+                      <th className="p-3.5 text-right">Unique Visitors</th>
+                      <th className="p-3.5 text-right">Avg Time Spent</th>
+                      <th className="p-3.5 pr-6 w-48">Traffic Share</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {pages.map((p, idx) => {
+                      const pct = p.trafficPercent ?? Math.round((p.totalViews / (pages[0]?.totalViews || 1)) * 100);
+
+                      return (
+                        <tr key={p.pageUrl || idx} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="p-3.5 pl-6 font-bold text-slate-400">#{idx + 1}</td>
+                          <td className="p-3.5">
+                            <div className="font-mono text-blue-700 font-semibold">{p.pageUrl}</div>
+                            <div className="text-[11px] text-slate-500 truncate max-w-sm">
+                              {p.pageTitle}
+                            </div>
+                          </td>
+                          <td className="p-3.5 text-right font-bold text-slate-900">{p.totalViews}</td>
+                          <td className="p-3.5 text-right text-slate-700">{p.uniqueVisitors}</td>
+                          <td className="p-3.5 text-right text-slate-800 font-mono">
+                            {formatSeconds(p.avgTimeSpent)}
+                          </td>
+                          <td className="p-3.5 pr-6">
+                            <div className="flex items-center gap-2">
+                              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                                  style={{ width: `${Math.max(4, pct)}%` }}
+                                ></div>
+                              </div>
+                              <span className="text-[10px] font-bold text-slate-400 w-8 text-right">
+                                {pct}%
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        ) : visitors.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 text-xs">
-            No visitor records match the search query
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
-                <tr>
-                  <th className="p-3.5 pl-6">Visitor ID</th>
-                  <th className="p-3.5">IP Address</th>
-                  <th className="p-3.5">Location</th>
-                  <th className="p-3.5">Device & Browser</th>
-                  <th className="p-3.5">OS</th>
-                  <th className="p-3.5">First Seen</th>
-                  <th className="p-3.5">Last Seen</th>
-                  <th className="p-3.5 text-center">Sessions</th>
-                  <th className="p-3.5 text-center">Views</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5 pr-6 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
-                {visitors.map((v) => (
-                  <tr
-                    key={v.visitorId}
-                    className="hover:bg-blue-50/40 transition-colors cursor-pointer group"
-                    onClick={() => setSelectedVisitorId(v.visitorId)}
-                  >
-                    <td className="p-3.5 pl-6">
-                      <span className="font-mono font-bold text-slate-800 text-[11px] group-hover:text-blue-600 transition-colors">
-                        {v.visitorId.slice(0, 16)}...
-                      </span>
-                    </td>
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
-                        <span>{v.ip || '127.0.0.1'}</span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            copyToClipboard(v.ip || '127.0.0.1');
-                          }}
-                          title="Copy IP"
-                          className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-700 transition-opacity p-0.5"
-                        >
-                          <Copy className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </td>
-                    <td className="p-3.5 text-slate-700">
-                      <span className="truncate block max-w-[130px]" title={`${v.city}, ${v.country}`}>
-                        {v.city || 'Unknown'}, {v.country || 'Unknown'}
-                      </span>
-                    </td>
-                    <td className="p-3.5 text-slate-700">
-                      <span className="truncate block max-w-[120px]">
-                        {v.device} • {v.browser}
-                      </span>
-                    </td>
-                    <td className="p-3.5 text-slate-600">{v.os}</td>
-                    <td className="p-3.5 text-slate-500 text-[11px]">
-                      {new Date(v.firstVisit).toLocaleDateString()}
-                    </td>
-                    <td className="p-3.5 text-slate-500 text-[11px]">
-                      {new Date(v.lastVisit).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </td>
-                    <td className="p-3.5 text-center font-bold text-slate-800">
-                      {v.totalSessions}
-                    </td>
-                    <td className="p-3.5 text-center font-bold text-slate-800">
-                      {v.totalPageViews}
-                    </td>
-                    <td className="p-3.5">
-                      {v.isActive ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1 w-fit">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          Active
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 w-fit">
-                          Offline
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3.5 pr-6 text-right">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedVisitorId(v.visitorId);
-                        }}
-                        className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+
+          {/* ── SEARCHABLE & PAGINATED DETAILED VISITOR ACTIVITY TABLE ─────────── */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div className="p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+                  Detailed Visitor Audit Trail
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Searchable anonymous visitor logs, IP tracking, sessions, and individual drilldowns
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                {/* Search Input */}
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 absolute inset-y-0 left-3 my-auto text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPagination((prev) => ({ ...prev, page: 1 }));
+                    }}
+                    placeholder="Search ID, IP, location..."
+                    className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Sort Dropdown */}
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none"
+                >
+                  <option value="lastVisit">Sort: Last Seen</option>
+                  <option value="firstVisit">Sort: First Seen</option>
+                  <option value="totalSessions">Sort: Sessions</option>
+                  <option value="totalPageViews">Sort: Page Views</option>
+                </select>
+              </div>
+            </div>
+
+            {tableLoading ? (
+              <div className="py-16 text-center text-slate-400 text-xs">
+                Loading visitor records...
+              </div>
+            ) : visitors.length === 0 ? (
+              <div className="py-16 text-center text-slate-400 text-xs">
+                No visitor records match the search query
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="p-3.5 pl-6">Visitor ID</th>
+                      <th className="p-3.5">Local IP</th>
+                      <th className="p-3.5">Location</th>
+                      <th className="p-3.5">Device & Browser</th>
+                      <th className="p-3.5">OS</th>
+                      <th className="p-3.5">First Seen</th>
+                      <th className="p-3.5">Last Seen</th>
+                      <th className="p-3.5 text-center">Sessions</th>
+                      <th className="p-3.5 text-center">Views</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5 pr-6 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {visitors.map((v) => (
+                      <tr
+                        key={v.visitorId}
+                        className="hover:bg-blue-50/40 transition-colors cursor-pointer group"
+                        onClick={() => setSelectedVisitorId(v.visitorId)}
                       >
-                        Drilldown
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                        <td className="p-3.5 pl-6">
+                          <span className="font-mono font-bold text-slate-800 text-[11px] group-hover:text-blue-600 transition-colors">
+                            {v.visitorId.slice(0, 16)}...
+                          </span>
+                        </td>
+                        <td className="p-3.5">
+                          <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
+                            <span>{v.ip || '127.0.0.1'}</span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                copyToClipboard(v.ip || '127.0.0.1');
+                              }}
+                              title="Copy IP"
+                              className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-700 transition-opacity p-0.5"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="p-3.5 text-slate-700">
+                          <span className="truncate block max-w-[130px]" title={`${v.city}, ${v.country}`}>
+                            {v.city || 'Unknown'}, {v.country || 'Unknown'}
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-slate-700">
+                          <span className="truncate block max-w-[120px]">
+                            {v.device} • {v.browser}
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-slate-600">{v.os}</td>
+                        <td className="p-3.5 text-slate-500 text-[11px]">
+                          {new Date(v.firstVisit).toLocaleDateString()}
+                        </td>
+                        <td className="p-3.5 text-slate-500 text-[11px]">
+                          {new Date(v.lastVisit).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </td>
+                        <td className="p-3.5 text-center font-bold text-slate-800">
+                          {v.totalSessions}
+                        </td>
+                        <td className="p-3.5 text-center font-bold text-slate-800">
+                          {v.totalPageViews}
+                        </td>
+                        <td className="p-3.5">
+                          {v.isActive ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1 w-fit">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                              Active
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 w-fit">
+                              Offline
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-3.5 pr-6 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedVisitorId(v.visitorId);
+                            }}
+                            className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                          >
+                            Drilldown
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
-        {/* Pagination Toolbar */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600">
-          <div>
-            Showing{' '}
-            <span className="font-semibold text-slate-900">
-              {Math.min((pagination.page - 1) * pagination.limit + 1, pagination.total)}
-            </span>{' '}
-            to{' '}
-            <span className="font-semibold text-slate-900">
-              {Math.min(pagination.page * pagination.limit, pagination.total)}
-            </span>{' '}
-            of <span className="font-semibold text-slate-900">{pagination.total}</span> visitors
+            {/* Pagination Toolbar */}
+            <div className="p-4 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600">
+              <div>
+                Showing{' '}
+                <span className="font-semibold text-slate-900">
+                  {Math.min((pagination.page - 1) * pagination.limit + 1, pagination.total)}
+                </span>{' '}
+                to{' '}
+                <span className="font-semibold text-slate-900">
+                  {Math.min(pagination.page * pagination.limit, pagination.total)}
+                </span>{' '}
+                of <span className="font-semibold text-slate-900">{pagination.total}</span> visitors
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPagination((prev) => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+                  disabled={pagination.page <= 1}
+                  className="p-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="font-semibold text-slate-800">
+                  Page {pagination.page} of {Math.max(1, pagination.totalPages)}
+                </span>
+                <button
+                  onClick={() =>
+                    setPagination((prev) => ({
+                      ...prev,
+                      page: Math.min(prev.totalPages, prev.page + 1),
+                    }))
+                  }
+                  disabled={pagination.page >= pagination.totalPages}
+                  className="p-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setPagination((prev) => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
-              disabled={pagination.page <= 1}
-              className="p-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="font-semibold text-slate-800">
-              Page {pagination.page} of {Math.max(1, pagination.totalPages)}
-            </span>
-            <button
-              onClick={() =>
-                setPagination((prev) => ({
-                  ...prev,
-                  page: Math.min(prev.totalPages, prev.page + 1),
-                }))
-              }
-              disabled={pagination.page >= pagination.totalPages}
-              className="p-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+          {/* end overview tab */}
+        </>
+      )}
+
+      {/* ── TAB: AUTHENTICATED USER ACTIVITY ──────────────────────────────── */}
+      {activeMainTab === 'user_activity' && (
+        <div className="space-y-6 mb-8">
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6">
+            <h2 className="text-sm font-bold text-slate-900 mb-1">Authenticated User Activity</h2>
+            <p className="text-xs text-slate-500 mb-5">
+              Login timestamps, last active dates, and page visit counts for student accounts.
+            </p>
+            {extraLoading ? (
+              <div className="py-12 text-center text-slate-400 text-xs">Loading user activity...</div>
+            ) : !userActivityData?.users?.length ? (
+              <div className="py-12 text-center text-slate-400 text-xs">No registered user activity recorded yet.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="p-3.5 pl-6">User</th>
+                      <th className="p-3.5">Enrollment</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Last Login</th>
+                      <th className="p-3.5">Last Active</th>
+                      <th className="p-3.5 text-right pr-6">Page Visits (Period)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {userActivityData.users.map((u) => (
+                      <tr key={u._id} className="hover:bg-slate-50/70">
+                        <td className="p-3.5 pl-6 font-bold text-slate-900">{u.fullName}</td>
+                        <td className="p-3.5 font-mono text-slate-600">{u.enrollmentNumber || '—'}</td>
+                        <td className="p-3.5">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                            {u.isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-slate-500">{u.lastLogin ? formatDateTime(u.lastLogin) : 'Never'}</td>
+                        <td className="p-3.5 text-slate-500">{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : '—'}</td>
+                        <td className="p-3.5 text-right pr-6 font-bold text-slate-900">{u.pageViewsInRange}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
+
+          {userActivityData?.recentAuthPages?.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6">
+              <h3 className="text-sm font-bold text-slate-900 mb-3">Recent Authenticated Page Visits</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="p-3 pl-4">Student</th>
+                      <th className="p-3">Page</th>
+                      <th className="p-3 text-right pr-4">Visited At</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {userActivityData.recentAuthPages.map((pv) => (
+                      <tr key={pv._id} className="hover:bg-slate-50/70">
+                        <td className="p-3 pl-4 font-semibold text-slate-800">{pv.userName}</td>
+                        <td className="p-3 font-mono text-blue-700">{pv.pageUrl}</td>
+                        <td className="p-3 text-right pr-4 text-slate-500">{formatDateTime(pv.enteredAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
-
-      {/* end overview tab */}
-      </>
       )}
 
       {/* ── SEARCH INTELLIGENCE TAB ─────────────────────────────────────────── */}

@@ -1,92 +1,80 @@
 import React, { useState, useEffect } from 'react';
 import { Building2 } from 'lucide-react';
 
-// Global memory cache for image loading status across components
+// Global in-memory caches for image loading state
 const loadedImagesCache = new Set();
 const failedImagesCache = new Set();
 
 /**
- * Reusable CompanyLogo component with aspect ratio preservation (object-fit: contain),
- * reliable fallback for missing/broken logos, in-memory caching to prevent flash,
- * and elegant monogram badges.
+ * CompanyLogo — enhanced with:
+ *  - object-fit: contain (never stretches logos)
+ *  - Smooth hover zoom (CSS transform scale on the img, not the container)
+ *  - White background so dark/transparent logos remain visible
+ *  - Monogram fallback with elegant color hash
+ *  - In-memory cache to prevent flash-of-fallback on revisit
  */
 export const CompanyLogo = ({
   src,
   name = 'Company',
-  size = 'md', // 'sm' | 'md' | 'lg' | 'xl'
+  size = 'md', // 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   className = '',
+  enableZoom = true,
 }) => {
   const resolvedSrc = typeof src === 'string' && src.trim() ? src.trim() : null;
 
-  // Initialize with cached state if available
-  const [imageError, setImageError] = useState(() => (resolvedSrc ? failedImagesCache.has(resolvedSrc) : true));
-  const [loaded, setLoaded] = useState(() => (resolvedSrc ? loadedImagesCache.has(resolvedSrc) : false));
+  const [imageError, setImageError] = useState(() =>
+    resolvedSrc ? failedImagesCache.has(resolvedSrc) : true
+  );
+  const [loaded, setLoaded] = useState(() =>
+    resolvedSrc ? loadedImagesCache.has(resolvedSrc) : false
+  );
 
   useEffect(() => {
-    if (!resolvedSrc) {
-      setImageError(true);
-      setLoaded(false);
-      return;
-    }
-    if (failedImagesCache.has(resolvedSrc)) {
-      setImageError(true);
-      setLoaded(false);
-      return;
-    }
-    if (loadedImagesCache.has(resolvedSrc)) {
-      setImageError(false);
-      setLoaded(true);
-      return;
-    }
-
+    if (!resolvedSrc) { setImageError(true); setLoaded(false); return; }
+    if (failedImagesCache.has(resolvedSrc)) { setImageError(true); setLoaded(false); return; }
+    if (loadedImagesCache.has(resolvedSrc)) { setImageError(false); setLoaded(true); return; }
     setImageError(false);
     setLoaded(false);
   }, [resolvedSrc]);
 
   const handleLoad = () => {
-    if (resolvedSrc) {
-      loadedImagesCache.add(resolvedSrc);
-    }
+    if (resolvedSrc) loadedImagesCache.add(resolvedSrc);
     setLoaded(true);
     setImageError(false);
   };
 
   const handleError = () => {
-    if (resolvedSrc) {
-      failedImagesCache.add(resolvedSrc);
-    }
+    if (resolvedSrc) failedImagesCache.add(resolvedSrc);
     setImageError(true);
     setLoaded(false);
   };
 
-  // Dimension presets with consistent aspect ratio
-  const sizeClasses = {
-    sm: 'w-9 h-9 text-xs',
-    md: 'w-11 h-11 text-sm',
-    lg: 'w-14 h-14 text-base',
-    xl: 'w-20 h-20 text-xl',
-  };
+  // Size map — logo-sm/md/lg/xl/2xl defined in CSS
+  const sizeClass = {
+    sm:  'logo-sm',
+    md:  'logo-md',
+    lg:  'logo-lg',
+    xl:  'logo-xl',
+    '2xl': 'logo-2xl',
+  }[size] || 'logo-md';
 
   const getInitials = (str) => {
     if (!str) return 'C';
     const clean = str.replace(/\[.*?\]/g, '').trim();
     const parts = clean.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) {
-      return parts[0].substring(0, 2).toUpperCase();
-    }
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
-  const initials = getInitials(name);
-
-  // Curated elegant color palettes matching the light professional theme
-  const getPlaceholderColor = (str) => {
+  // Hash-based color palette — professional, matches design system
+  const getMonogramStyle = (str) => {
     const palettes = [
-      'bg-blue-50 text-blue-700 border-blue-200/80',
-      'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-      'bg-sky-50 text-sky-700 border-sky-200/80',
-      'bg-slate-50 text-slate-700 border-slate-200',
-      'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      { bg: '#eff6ff', color: '#1d4ed8' },
+      { bg: '#f5f3ff', color: '#5b21b6' },
+      { bg: '#f0fdf4', color: '#166534' },
+      { bg: '#fff8f0', color: '#c2410c' },
+      { bg: '#f0f9ff', color: '#0369a1' },
+      { bg: '#fff7ed', color: '#9a3412' },
     ];
     let hash = 0;
     for (let i = 0; i < (str || '').length; i++) {
@@ -95,39 +83,103 @@ export const CompanyLogo = ({
     return palettes[Math.abs(hash) % palettes.length];
   };
 
-  const placeholderStyle = getPlaceholderColor(name);
+  const initials = getInitials(name);
+  const mono = getMonogramStyle(name);
+
+  const imgStyle = {
+    width: '100%',
+    height: '100%',
+    objectFit: 'contain',
+    objectPosition: 'center',
+    padding: '12%',
+    display: 'block',
+    transition: enableZoom ? 'transform 0.28s cubic-bezier(0.16,1,0.3,1)' : 'none',
+    opacity: loaded ? 1 : 0,
+    transitionProperty: enableZoom ? 'transform, opacity' : 'opacity',
+    backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    // Sharp rendering
+    imageRendering: 'auto',
+  };
+
+  const wrapStyle = {
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    border: '1px solid #eaecf0',
+    boxShadow: '0 1px 3px rgb(13 31 60 / 0.06)',
+    overflow: 'hidden',
+    position: 'relative',
+  };
 
   return (
     <div
-      className={`relative flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden border bg-white shadow-2xs transition-all duration-150 ${sizeClasses[size] || sizeClasses.md} ${className}`}
+      className={`company-logo-wrap ${sizeClass} ${className}`}
+      style={wrapStyle}
       title={name}
+      onMouseEnter={enableZoom ? (e) => {
+        const img = e.currentTarget.querySelector('img');
+        if (img) img.style.transform = 'scale(1.1)';
+      } : undefined}
+      onMouseLeave={enableZoom ? (e) => {
+        const img = e.currentTarget.querySelector('img');
+        if (img) img.style.transform = 'scale(1)';
+      } : undefined}
     >
       {resolvedSrc && !imageError ? (
         <>
           <img
             src={resolvedSrc}
-            alt={`${name} official logo`}
+            alt={`${name} logo`}
             loading="lazy"
             decoding="async"
-            onError={handleError}
             onLoad={handleLoad}
-            className={`w-full h-full object-contain p-1.5 select-none transition-opacity duration-150 ${
-              loaded ? 'opacity-100' : 'opacity-0'
-            }`}
+            onError={handleError}
+            style={imgStyle}
           />
+          {/* Show monogram while image loads */}
           {!loaded && (
-            <div className={`absolute inset-0 flex items-center justify-center font-bold tracking-wider select-none ${placeholderStyle}`}>
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 700,
+                fontSize: '0.75em',
+                letterSpacing: '0.03em',
+                background: mono.bg,
+                color: mono.color,
+              }}
+            >
               {initials}
             </div>
           )}
         </>
       ) : (
         <div
-          className={`w-full h-full flex flex-col items-center justify-center font-bold tracking-wider select-none border ${placeholderStyle}`}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 700,
+            fontSize: '0.8em',
+            letterSpacing: '0.03em',
+            background: mono.bg,
+            color: mono.color,
+            borderRadius: 'inherit',
+          }}
         >
-          <span>{initials}</span>
+          {initials}
         </div>
       )}
     </div>
   );
 };
+
+export default CompanyLogo;

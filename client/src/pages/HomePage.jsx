@@ -1,58 +1,53 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search, Building2, BookOpen, ArrowRight, ArrowUpRight,
-  HelpCircle, GraduationCap, Users, Code2, Database,
-  ChevronRight, Star, FileText, Shield,
+  Search, Building2, BookOpen, ArrowRight,
+  HelpCircle, GraduationCap, Users, Code2,
+  ChevronRight, FileText,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { CompanyCard } from '../components/CompanyCard';
 import { CompanyCardSkeleton } from '../components/CompanyCardSkeleton';
-import { LoadingSpinner } from '../components/LoadingSpinner';
 import { tracker } from '../services/tracker';
 
-const PRIORITY_COMPANIES = ['Kevit', 'TSS', 'RKIT', 'TatvaSoft', 'eSparkBiz', 'Gateway', 'Prominent Pixel', 'GN Websoft'];
+const PRIORITY_COMPANIES = ['Kevit', 'TSS', 'RKIT', 'TatvaSoft', 'eSparkBiz', 'Gateway', 'GN Websoft', 'Argusoft'];
 
 const FEATURES = [
   {
     icon: Code2,
-    iconBg: '#eff6ff',
-    iconColor: '#2563eb',
+    color: '#2563eb',
+    bg: '#eff6ff',
     title: 'DSA & SQL Practice',
-    desc: 'Curated collection of placement coding questions from real GECR recruiter drives. Solve directly on verified platforms.',
+    desc: 'Curated placement coding questions from real GECR recruiter drives. Solve on verified platforms.',
     href: '/practice',
     cta: 'Start Practicing',
-    ctaColor: '#2563eb',
   },
   {
     icon: Building2,
-    iconBg: '#f0f4ff',
-    iconColor: '#4f46e5',
+    color: '#1a2744',
+    bg: '#f0f4ff',
     title: 'Company Directory',
-    desc: 'Priority-ordered recruiting companies across 2024, 2025, and Report – 2026 with complete interview timelines and criteria.',
+    desc: 'Priority-ordered recruiting companies across 2024, 2025 & Report – 2026 with interview timelines.',
     href: '/companies',
     cta: 'Browse Companies',
-    ctaColor: '#4f46e5',
   },
   {
     icon: HelpCircle,
-    iconBg: '#fdf4ff',
-    iconColor: '#9333ea',
+    color: '#7c3aed',
+    bg: '#f5f3ff',
     title: 'Interview Questions',
-    desc: '1,400+ real coding problems, technical MCQs, and HR questions reported by GECR Computer Dept students.',
+    desc: '1,400+ real coding problems, MCQs, and HR questions from GECR Computer Dept students.',
     href: '/companies',
     cta: 'Explore Questions',
-    ctaColor: '#9333ea',
   },
   {
     icon: BookOpen,
-    iconBg: '#f0fdf4',
-    iconColor: '#16a34a',
+    color: '#16a34a',
+    bg: '#f0fdf4',
     title: 'Study Resources',
-    desc: 'Curated DSA cheatsheets, OS & DBMS guides, aptitude prep sheets, and company-specific study materials.',
+    desc: 'Curated DSA cheatsheets, OS & DBMS guides, aptitude prep sheets and company-specific materials.',
     href: '/learning-material',
     cta: 'View Resources',
-    ctaColor: '#16a34a',
   },
 ];
 
@@ -87,8 +82,6 @@ export const HomePage = () => {
         if (compRes.success && compRes.data?.companies) {
           setFeaturedCompanies(compRes.data.companies);
         }
-      } catch (e) {
-        console.error(e);
       } finally {
         setLoading(false);
       }
@@ -108,110 +101,102 @@ export const HomePage = () => {
   };
 
   const STATS = [
-    { value: stats.companiesCount,         label: 'Recruiting Companies',        icon: Building2, color: '#2563eb', bg: '#eff6ff' },
-    { value: stats.experiencesCount,       label: 'Interview Experiences',        icon: FileText,  color: '#7c3aed', bg: '#f5f3ff' },
-    { value: `${stats.questionsCount}+`,   label: 'Company Interview Questions',  icon: HelpCircle, color: '#0369a1', bg: '#f0f9ff' },
-    { value: `${stats.codingQuestionsCount}+`, label: 'Practice Questions',       icon: Code2,     color: '#059669', bg: '#f0fdf4' },
+    { value: stats.companiesCount,          label: 'Recruiting Companies',       icon: Building2, color: '#1a2744', bg: '#f0f4ff' },
+    { value: stats.experiencesCount,        label: 'Interview Experiences',      icon: FileText,  color: '#7c3aed', bg: '#f5f3ff' },
+    { value: `${stats.questionsCount}+`,    label: 'Interview Questions',        icon: HelpCircle,color: '#0369a1', bg: '#f0f9ff' },
+    { value: `${stats.codingQuestionsCount}+`, label: 'Practice Problems',       icon: Code2,     color: '#16a34a', bg: '#f0fdf4' },
   ];
 
   return (
-    <div style={{ background: '#f9fafb' }}>
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section
-        style={{
-          background: 'linear-gradient(165deg, #f0f6ff 0%, #f9fafb 55%, #fff 100%)',
-          borderBottom: '1px solid #e5e7eb',
-          padding: '3.5rem 0 3rem',
-        }}
-      >
-        <div className="container">
+    <div style={{ background: 'var(--bg-page)', flex: 1 }}>
+
+      {/* ── HERO ─────────────────────────────────────────────────────── */}
+      <section className="hero-section">
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ maxWidth: 680, margin: '0 auto', textAlign: 'center' }}>
-            {/* Eyebrow */}
+
+            {/* Eyebrow badge */}
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               padding: '0.3rem 0.875rem', borderRadius: 999,
-              background: '#fff', border: '1px solid #bfdbfe',
-              color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 700,
-              marginBottom: '1.25rem', boxShadow: '0 1px 4px rgb(37 99 235 / 0.08)',
+              background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)',
+              color: 'rgba(255,255,255,0.85)', fontSize: '0.75rem', fontWeight: 600,
+              marginBottom: '1.5rem',
+              letterSpacing: '0.03em',
             }}>
-              <GraduationCap style={{ width: 14, height: 14 }} />
+              <GraduationCap style={{ width: 14, height: 14, color: '#f59e0b' }} />
               GEC Rajkot · Computer Engineering Dept
             </div>
 
-            {/* Title */}
+            {/* Headline */}
             <h1 style={{
-              fontSize: 'clamp(2rem, 5vw, 3rem)',
+              fontSize: 'clamp(1.875rem, 5vw, 3rem)',
               fontWeight: 800,
-              color: '#0f172a',
+              color: '#fff',
               letterSpacing: '-0.03em',
               lineHeight: 1.15,
-              marginBottom: '1rem',
+              marginBottom: '1.125rem',
             }}>
-              Crack Your Campus Placement with{' '}
-              <span style={{
-                background: 'linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}>
-                Real Experiences
-              </span>
+              Crack Your Campus Placement{' '}
+              <span style={{ color: '#f59e0b' }}>with Real Experiences</span>
             </h1>
 
-            {/* Subtitle */}
+            {/* Subtext */}
             <p style={{
-              fontSize: 'clamp(0.95rem, 2vw, 1.125rem)',
-              color: '#475569',
-              lineHeight: 1.7,
-              marginBottom: '2rem',
-              fontWeight: 400,
+              fontSize: 'clamp(0.9rem, 2vw, 1.0625rem)',
+              color: 'rgba(255,255,255,0.65)',
+              lineHeight: 1.75,
+              marginBottom: '2.25rem',
+              maxWidth: 560,
+              margin: '0 auto 2.25rem',
             }}>
-              Authentic round-by-round interview questions, selection processes, and
-              preparation resources from seniors across <strong>2024, 2025, and Report – 2026</strong>.
+              Authentic round-by-round interview questions, selection processes, and preparation
+              resources from seniors across <strong style={{ color: 'rgba(255,255,255,0.85)' }}>2024, 2025 & Report – 2026</strong>.
             </p>
 
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} style={{
-              display: 'flex', alignItems: 'center',
-              background: '#fff', border: '2px solid #2563eb',
-              borderRadius: 14, padding: '0.35rem 0.35rem 0.35rem 1rem',
-              boxShadow: '0 4px 20px rgb(37 99 235 / 0.12)',
-              marginBottom: '1.25rem',
-            }}>
-              <Search style={{ width: 18, height: 18, color: '#9ca3af', flexShrink: 0, marginRight: '0.625rem' }} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search companies — Kevit, TSS, RKIT, TatvaSoft..."
-                style={{
-                  flex: 1, border: 'none', outline: 'none',
-                  fontSize: '0.9375rem', color: '#111827', background: 'transparent',
-                }}
-              />
-              <button
-                type="submit"
-                className="btn btn-navy"
-                style={{ padding: '0.65rem 1.25rem', borderRadius: 10, fontSize: '0.875rem' }}
+            {/* Search bar */}
+            <form onSubmit={handleSearch}>
+              <div
+                className="search-bar"
+                style={{ marginBottom: '1.25rem', maxWidth: 540, margin: '0 auto 1.25rem' }}
               >
-                Search
-              </button>
+                <Search style={{ width: 17, height: 17, color: 'var(--text-400)', flexShrink: 0, marginRight: '0.5rem' }} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search companies — Kevit, TSS, RKIT, TatvaSoft..."
+                />
+                <button
+                  type="submit"
+                  className="btn btn-navy btn-sm"
+                  style={{ flexShrink: 0 }}
+                >
+                  Search
+                </button>
+              </div>
             </form>
 
-            {/* Priority Company Tags */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>Frequent Recruiters:</span>
+            {/* Priority company quick-links */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', fontWeight: 500 }}>Top Recruiters:</span>
               {PRIORITY_COMPANIES.map(name => (
                 <Link
                   key={name}
                   to={`/companies?search=${encodeURIComponent(name)}`}
                   style={{
-                    padding: '0.2rem 0.6rem', borderRadius: 999,
-                    background: '#fff', border: '1px solid #e2e8f0',
-                    color: '#334155', fontSize: '0.75rem', fontWeight: 500,
-                    textDecoration: 'none', transition: 'all 0.15s ease',
+                    padding: '0.2rem 0.65rem',
+                    borderRadius: 999,
+                    background: 'rgba(255,255,255,0.08)',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    color: 'rgba(255,255,255,0.72)',
+                    fontSize: '0.75rem',
+                    fontWeight: 500,
+                    textDecoration: 'none',
+                    transition: 'all 0.15s',
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#2563eb'; e.currentTarget.style.color = '#2563eb'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.color = '#334155'; }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(245,158,11,0.18)'; e.currentTarget.style.borderColor = 'rgba(245,158,11,0.4)'; e.currentTarget.style.color = '#f59e0b'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)'; e.currentTarget.style.color = 'rgba(255,255,255,0.72)'; }}
                 >
                   {name}
                 </Link>
@@ -221,32 +206,27 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* ── Stats Strip ───────────────────────────────────────────────────── */}
-      <section style={{ background: '#fff', borderBottom: '1px solid #e5e7eb', padding: '1.75rem 0' }}>
+      {/* ── STATS STRIP ──────────────────────────────────────────────── */}
+      <section className="stats-strip">
         <div className="container">
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '1rem',
-          }} className="stats-grid">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '0',
+            }}
+            className="stats-strip-grid"
+          >
             {STATS.map((s, i) => {
               const Icon = s.icon;
               return (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-                  <div style={{
-                    width: 44, height: 44, borderRadius: 12,
-                    background: s.bg, display: 'flex', alignItems: 'center',
-                    justifyContent: 'center', flexShrink: 0,
-                  }}>
+                <div key={i} className="stat-item" style={{ borderRight: i < 3 ? '1px solid var(--border-light)' : 'none' }}>
+                  <div className="stat-icon-wrap" style={{ background: s.bg }}>
                     <Icon style={{ width: 20, height: 20, color: s.color }} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-                      {loading ? '—' : s.value}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 500, marginTop: 2 }}>
-                      {s.label}
-                    </div>
+                    <div className="stat-value">{loading ? '—' : s.value}</div>
+                    <div className="stat-label">{s.label}</div>
                   </div>
                 </div>
               );
@@ -254,50 +234,86 @@ export const HomePage = () => {
           </div>
           <style>{`
             @media (min-width: 640px) {
-              .stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
+              .stats-strip-grid { grid-template-columns: repeat(4, 1fr) !important; }
+              .stat-item:first-child { border-left: none; }
+              .stat-item { border-right: 1px solid var(--border-light) !important; }
+              .stat-item:last-child { border-right: none !important; }
+            }
+            @media (max-width: 639px) {
+              .stat-item { border-right: none !important; border-bottom: 1px solid var(--border-light); }
+              .stat-item:nth-child(odd) { border-right: 1px solid var(--border-light) !important; }
+              .stat-item:last-child, .stat-item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
             }
           `}</style>
         </div>
       </section>
 
-      {/* ── Features Grid ─────────────────────────────────────────────────── */}
-      <section style={{ padding: '3.5rem 0', background: '#f9fafb' }}>
+      {/* ── FEATURES ─────────────────────────────────────────────────── */}
+      <section style={{ padding: '3.5rem 0', background: 'var(--bg-page)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: 520, margin: '0 auto 2.5rem' }}>
-            <h2 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em', marginBottom: '0.5rem' }}>
-              Everything You Need to Prepare
-            </h2>
-            <p style={{ fontSize: '0.9375rem', color: '#64748b', lineHeight: 1.6 }}>
+          <div style={{ marginBottom: '2.5rem' }}>
+            <div className="section-label">What's inside</div>
+            <h2 className="section-title">Everything You Need to Prepare</h2>
+            <span className="section-divider" />
+            <p className="section-subtitle" style={{ marginTop: '0.875rem' }}>
               Structured, verified content collected directly from GECR campus interview rounds.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }} className="features-grid">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.125rem' }} className="features-grid">
             {FEATURES.map((f, i) => {
               const Icon = f.icon;
               return (
-                <div key={i} style={{
-                  background: '#fff', border: '1px solid #e5e7eb',
-                  borderRadius: 16, padding: '1.75rem',
-                  display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-                  transition: 'all 0.2s ease',
-                }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = f.iconColor; e.currentTarget.style.boxShadow = `0 8px 24px ${f.iconColor}14`; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'translateY(0)'; }}
+                <div
+                  key={i}
+                  style={{
+                    background: '#fff',
+                    border: '1px solid var(--border-light)',
+                    borderRadius: 'var(--r-xl)',
+                    padding: '1.625rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.875rem',
+                    transition: 'all 0.22s ease',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => navigate(f.href)}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.borderColor = f.color + '40';
+                    e.currentTarget.style.boxShadow = `0 8px 24px ${f.color}12`;
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.borderColor = 'var(--border-light)';
+                    e.currentTarget.style.boxShadow = 'none';
+                    e.currentTarget.style.transform = 'none';
+                  }}
                 >
-                  <div>
-                    <div style={{ width: 44, height: 44, borderRadius: 12, background: f.iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.125rem' }}>
-                      <Icon style={{ width: 22, height: 22, color: f.iconColor }} />
-                    </div>
-                    <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.5rem' }}>{f.title}</h3>
-                    <p style={{ fontSize: '0.875rem', color: '#64748b', lineHeight: 1.65, marginBottom: '1.25rem' }}>{f.desc}</p>
-                  </div>
-                  <Link to={f.href} style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
-                    fontSize: '0.875rem', fontWeight: 600, color: f.ctaColor,
-                    textDecoration: 'none',
+                  <div style={{
+                    width: 42, height: 42, borderRadius: 10,
+                    background: f.bg,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
-                    {f.cta} <ArrowRight style={{ width: 14, height: 14 }} />
+                    <Icon style={{ width: 21, height: 21, color: f.color }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-900)', marginBottom: '0.375rem' }}>
+                      {f.title}
+                    </h3>
+                    <p style={{ fontSize: '0.8375rem', color: 'var(--text-500)', lineHeight: 1.65 }}>
+                      {f.desc}
+                    </p>
+                  </div>
+                  <Link
+                    to={f.href}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+                      fontSize: '0.8125rem', fontWeight: 700, color: f.color,
+                      textDecoration: 'none',
+                    }}
+                    onClick={e => e.stopPropagation()}
+                  >
+                    {f.cta} <ArrowRight style={{ width: 13, height: 13 }} />
                   </Link>
                 </div>
               );
@@ -310,33 +326,34 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* ── Featured Companies ────────────────────────────────────────────── */}
-      <section style={{ padding: '3.5rem 0', background: '#fff', borderTop: '1px solid #e5e7eb', borderBottom: '1px solid #e5e7eb' }}>
+      {/* ── FEATURED COMPANIES ────────────────────────────────────────── */}
+      <section style={{ padding: '3.5rem 0', background: '#fff', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
         <div className="container">
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#2563eb', marginBottom: '0.25rem' }}>
-                Featured Recruiter Drives
-              </div>
-              <h2 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em', margin: 0 }}>
-                Top Recruiting Companies
-              </h2>
+              <div className="section-label">Featured recruiter drives</div>
+              <h2 className="section-title">Top Recruiting Companies</h2>
+              <span className="section-divider" />
             </div>
-            <Link to="/companies" style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
-              fontSize: '0.875rem', fontWeight: 600, color: '#2563eb', textDecoration: 'none',
-            }}>
+            <Link
+              to="/companies"
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+                fontSize: '0.875rem', fontWeight: 600, color: 'var(--blue)',
+                textDecoration: 'none',
+              }}
+            >
               Browse all {stats.companiesCount} companies <ArrowRight style={{ width: 14, height: 14 }} />
             </Link>
           </div>
 
           {loading ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }} className="companies-grid">
-              {[1, 2, 3, 4, 5, 6].map(i => <CompanyCardSkeleton key={i} />)}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.125rem' }} className="companies-grid">
+              {[1,2,3,4,5,6].map(i => <CompanyCardSkeleton key={i} />)}
             </div>
           ) : featuredCompanies.length > 0 ? (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }} className="companies-grid">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.125rem' }} className="companies-grid">
                 {featuredCompanies.map(c => <CompanyCard key={c._id} company={c} />)}
               </div>
               <div style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -345,68 +362,74 @@ export const HomePage = () => {
                   <ChevronRight style={{ width: 15, height: 15 }} />
                 </Link>
               </div>
-              <style>{`
-                @media (min-width: 640px)  { .companies-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-                @media (min-width: 1024px) { .companies-grid { grid-template-columns: repeat(3, 1fr) !important; } }
-              `}</style>
             </>
           ) : (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280', fontSize: '0.875rem' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-400)', fontSize: '0.875rem' }}>
               No companies found in database.
             </div>
           )}
+          <style>{`
+            @media (min-width: 640px)  { .companies-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+            @media (min-width: 1024px) { .companies-grid { grid-template-columns: repeat(3, 1fr) !important; } }
+          `}</style>
         </div>
       </section>
 
-      {/* ── Secondary Links ───────────────────────────────────────────────── */}
-      <section style={{ padding: '3rem 0 4rem', background: '#f9fafb' }}>
+      {/* ── SECONDARY LINKS ───────────────────────────────────────────── */}
+      <section style={{ padding: '3rem 0 4rem', background: 'var(--bg-page)' }}>
         <div className="container">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1rem' }} className="links-grid">
             {/* Alumni */}
-            <Link to="/alumni" style={{
-              display: 'flex', alignItems: 'flex-start', gap: '1rem',
-              padding: '1.5rem', borderRadius: 16,
-              background: '#fff', border: '1px solid #e5e7eb',
-              textDecoration: 'none', color: 'inherit',
-              transition: 'all 0.2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 6px 20px rgb(0 0 0 / 0.07)'; e.currentTarget.style.borderColor = '#c4b5fd'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            <Link
+              to="/alumni"
+              style={{
+                display: 'flex', alignItems: 'flex-start', gap: '1rem',
+                padding: '1.5rem', borderRadius: 'var(--r-xl)',
+                background: '#fff', border: '1px solid var(--border-light)',
+                textDecoration: 'none', color: 'inherit',
+                transition: 'all 0.2s',
+                boxShadow: 'var(--shadow-sm)',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.borderColor = '#c4b5fd'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.transform = 'none'; }}
             >
               <div style={{ width: 44, height: 44, borderRadius: 12, background: '#f5f3ff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Users style={{ width: 22, height: 22, color: '#7c3aed' }} />
+                <Users style={{ width: 21, height: 21, color: '#7c3aed' }} />
               </div>
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.375rem' }}>Alumni Network</h3>
-                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: 1.6, marginBottom: '0.75rem' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-900)', marginBottom: '0.375rem' }}>Alumni Network</h3>
+                <p style={{ fontSize: '0.8375rem', color: 'var(--text-500)', lineHeight: 1.65, marginBottom: '0.75rem' }}>
                   Connect with GECR Computer Dept graduates at top companies for mentorship.
                 </p>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8125rem', fontWeight: 600, color: '#7c3aed' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8125rem', fontWeight: 700, color: '#7c3aed' }}>
                   Browse Alumni <ArrowRight style={{ width: 13, height: 13 }} />
                 </span>
               </div>
             </Link>
 
             {/* Resources */}
-            <Link to="/learning-material" style={{
-              display: 'flex', alignItems: 'flex-start', gap: '1rem',
-              padding: '1.5rem', borderRadius: 16,
-              background: '#fff', border: '1px solid #e5e7eb',
-              textDecoration: 'none', color: 'inherit',
-              transition: 'all 0.2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 6px 20px rgb(0 0 0 / 0.07)'; e.currentTarget.style.borderColor = '#86efac'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            <Link
+              to="/learning-material"
+              style={{
+                display: 'flex', alignItems: 'flex-start', gap: '1rem',
+                padding: '1.5rem', borderRadius: 'var(--r-xl)',
+                background: '#fff', border: '1px solid var(--border-light)',
+                textDecoration: 'none', color: 'inherit',
+                transition: 'all 0.2s',
+                boxShadow: 'var(--shadow-sm)',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.borderColor = '#86efac'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.transform = 'none'; }}
             >
               <div style={{ width: 44, height: 44, borderRadius: 12, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <BookOpen style={{ width: 22, height: 22, color: '#16a34a' }} />
+                <BookOpen style={{ width: 21, height: 21, color: '#16a34a' }} />
               </div>
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.375rem' }}>Preparation Resources</h3>
-                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: 1.6, marginBottom: '0.75rem' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-900)', marginBottom: '0.375rem' }}>Preparation Resources</h3>
+                <p style={{ fontSize: '0.8375rem', color: 'var(--text-500)', lineHeight: 1.65, marginBottom: '0.75rem' }}>
                   Download DSA sheets, aptitude guides, OS/DBMS notes, and SQL prep sets.
                 </p>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8125rem', fontWeight: 600, color: '#16a34a' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8125rem', fontWeight: 700, color: '#16a34a' }}>
                   View Resources <ArrowRight style={{ width: 13, height: 13 }} />
                 </span>
               </div>

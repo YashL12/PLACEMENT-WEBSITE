@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
-  Building2, Calendar, Layers, Lightbulb, ExternalLink,
-  ChevronLeft, Share2, FileText, GitBranch, FolderArchive,
-  Users, Link2, Code2,
+  Calendar, Layers, Lightbulb, ExternalLink,
+  ChevronLeft, Share2, GitBranch, FolderArchive,
+  Users,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Badge, formatYearLabel } from '../components/Badge';
 import { RoundAccordion } from '../components/RoundAccordion';
-import { LoadingSpinner } from '../components/LoadingSpinner';
 import { CompanyDetailSkeleton } from '../components/CompanyDetailSkeleton';
 import { EmptyState } from '../components/EmptyState';
 import { CompanyLogo } from '../components/CompanyLogo';
@@ -41,14 +40,12 @@ export const CompanyDetailPage = () => {
             setActiveExperienceId(res.data.experiences[0]._id);
           }
 
-          // Track company view telemetry
           tracker.trackEvent('company_view', {
             companyId: compData._id,
             companyName: compData.name,
             placementYears: compData.placementYears,
           });
 
-          // Fetch alumni for this company
           try {
             const alumRes = await api.getAlumni({ company: compData.name });
             if (alumRes.success && alumRes.data?.alumni) {
@@ -82,13 +79,15 @@ export const CompanyDetailPage = () => {
 
   if (error || !company) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16">
-        <EmptyState
-          title="Company not found"
-          description={error || 'The company you requested does not exist or has not been published yet.'}
-          actionLabel="Back to all companies"
-          onAction={() => navigate('/companies')}
-        />
+      <div style={{ background: 'var(--bg-page)', minHeight: '75vh', padding: '4rem 1.25rem' }}>
+        <div className="container">
+          <EmptyState
+            title="Company not found"
+            description={error || 'The company you requested does not exist or has not been published yet.'}
+            actionLabel="Back to all companies"
+            onAction={() => navigate('/companies')}
+          />
+        </div>
       </div>
     );
   }
@@ -97,355 +96,375 @@ export const CompanyDetailPage = () => {
     experiences.find((e) => e._id === activeExperienceId) || experiences[0];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
-      {/* Breadcrumb Navigation */}
-      <div className="flex items-center justify-between mb-6 text-xs text-slate-500 font-medium">
-        <Link
-          to="/companies"
-          className="inline-flex items-center gap-1.5 text-slate-600 hover:text-blue-700 transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Back to Company Directory</span>
-        </Link>
+    <div style={{ background: 'var(--bg-page)', minHeight: '100vh', padding: '1.75rem 0 4rem' }} className="page-fade-in">
+      <div className="container" style={{ maxWidth: 1080 }}>
+        {/* Breadcrumb Navigation */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link
+            to="/companies"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-500)', transition: 'color var(--t-fast)' }}
+          >
+            <ChevronLeft style={{ width: 16, height: 16 }} />
+            <span>Back to Company Directory</span>
+          </Link>
 
-        <button
-          onClick={handleShare}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors text-xs font-medium cursor-pointer shadow-2xs"
-        >
-          <Share2 className="w-3.5 h-3.5" />
-          <span>{copied ? 'Link Copied!' : 'Share Company'}</span>
-        </button>
-      </div>
-
-      {/* Company Header Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 mb-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <CompanyLogo
-              src={company.logoUrl}
-              name={company.name}
-              size="lg"
-              className="border-slate-200 shadow-2xs"
-            />
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                {company.name}
-              </h1>
-
-              {/* Aliases List */}
-              {company.aliases && company.aliases.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                  <span className="text-xs text-slate-400 font-medium">Recognized Aliases:</span>
-                  {company.aliases.map((alias, i) => (
-                    <span
-                      key={i}
-                      className="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200"
-                    >
-                      {alias}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Company Website Link if present */}
-              {company.website && (
-                <div className="mt-3">
-                  <a
-                    href={company.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-blue-700 hover:text-blue-900 font-medium hover:underline"
-                  >
-                    <span>{company.website.replace(/^https?:\/\//, '')}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Badges: Three Data Categories (2024, 2025, Report – 2026) */}
-          <div className="flex flex-row md:flex-col items-start md:items-end gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-xs text-slate-500 font-medium">Placement Seasons:</span>
-            </div>
-            <div className="flex gap-1.5 flex-wrap">
-              {company.placementYears && company.placementYears.length > 0 ? (
-                company.placementYears.map((yr) => (
-                  <Badge
-                    key={yr}
-                    variant={yr === 2026 ? 'year2026' : yr === 2025 ? 'year2025' : 'year2024'}
-                  >
-                    {formatYearLabel(yr)}
-                  </Badge>
-                ))
-              ) : (
-                <Badge variant="year2026">Report – 2026</Badge>
-              )}
-            </div>
-          </div>
+          <button
+            onClick={handleShare}
+            className="btn btn-outline btn-sm"
+            style={{ background: '#fff' }}
+          >
+            <Share2 style={{ width: 14, height: 14 }} />
+            <span>{copied ? 'Link Copied!' : 'Share Company'}</span>
+          </button>
         </div>
 
-        {/* Company About */}
-        {company.about && (
-          <div className="mt-6 pt-6 border-t border-slate-100">
-            <p className="text-sm text-slate-600 leading-relaxed">{company.about}</p>
-          </div>
-        )}
+        {/* Company Header Card */}
+        <div className="card" style={{ padding: '1.75rem 2rem', marginBottom: '1.75rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1.5rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.25rem', flex: 1, minWidth: 260 }}>
+              <CompanyLogo
+                src={company.logoUrl}
+                name={company.name}
+                size="xl"
+                enableZoom={true}
+              />
+              <div>
+                <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, color: 'var(--text-900)', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+                  {company.name}
+                </h1>
 
-        {/* Company-Specific General Advice */}
-        {company.generalAdvice && company.generalAdvice.length > 0 && (
-          <div className="mt-6 p-4 rounded-xl bg-amber-50/80 border border-amber-200/80">
-            <div className="flex items-center gap-2 text-amber-900 font-semibold text-sm mb-2.5">
-              <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0" />
-              <span>Key Preparation &amp; Interview Advice for {company.name}</span>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-amber-950 pl-5 list-disc leading-relaxed">
-              {company.generalAdvice.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* Embedded Alumni Information Section */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 mb-8">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Alumni Network &amp; Guidance for {company.name}
-              </h2>
-              <p className="text-xs text-slate-500">
-                Connect with GECR Computer Department alumni working at {company.name}
-              </p>
-            </div>
-          </div>
-          <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
-            {alumni.length} {alumni.length === 1 ? 'Alumnus' : 'Alumni'}
-          </span>
-        </div>
-
-        {alumni.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            {alumni.map((alum) => (
-              <div
-                key={alum._id}
-                className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-colors flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <AlumniAvatar
-                    src={alum.profilePhoto}
-                    name={alum.name}
-                    size="md"
-                    className="border-slate-300"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 truncate">{alum.name}</h3>
-                    <p className="text-xs text-slate-500 truncate">{alum.jobTitle || 'Software Engineer'}</p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <CompanyLogo src={company.logoUrl} name={company.name} size="sm" className="w-4 h-4 text-[9px] p-0" />
-                      <span className="text-[11px] text-slate-600 font-medium">{company.name}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <a
-                  href={alum.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    tracker.trackEvent('alumni_linkedin_click', {
-                      company: company.name,
-                      alumnusName: alum.name,
-                      alumnusId: alum._id,
-                    });
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0a66c2] hover:bg-[#004182] text-white rounded-lg text-xs font-semibold transition-colors flex-shrink-0 shadow-2xs cursor-pointer"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>LinkedIn</span>
-                </a>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-6 text-center text-xs text-slate-400 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
-            No alumni profiles currently registered for {company.name}. Department alumni working here are invited to connect with the Training &amp; Placement cell.
-          </div>
-        )}
-      </div>
-
-      {/* Interview Experiences Section */}
-      {experiences.length > 0 ? (
-        <div>
-          {/* Distinct Experiences Tab / Switcher */}
-          {experiences.length > 1 && (
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-3">
-                <Layers className="w-4 h-4 text-blue-700" />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Select Interview Experience ({experiences.length} available)
-                </span>
-              </div>
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                {experiences.map((exp) => {
-                  const isActive = exp._id === activeExp?._id;
-                  const yearLabel = formatYearLabel(exp.placementYear);
-
-                  return (
-                    <button
-                      key={exp._id}
-                      onClick={() => {
-                        setActiveExperienceId(exp._id);
-                        tracker.trackEvent('experience_tab_switch', {
-                          company: company.name,
-                          season: yearLabel,
-                          role: exp.role || 'Software Engineer',
-                        });
-                      }}
-                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer border ${
-                        isActive
-                          ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span>{yearLabel}</span>
-                      <span className={`text-[11px] px-1.5 py-0.2 rounded-md ${
-                        isActive ? 'bg-blue-800 text-blue-100' : 'bg-slate-100 text-slate-500'
-                      }`}>
-                        {exp.role || 'Software Engineer'}
+                {company.aliases && company.aliases.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-400)', fontWeight: 500 }}>Recognized Aliases:</span>
+                    {company.aliases.map((alias, i) => (
+                      <span
+                        key={i}
+                        className="mono"
+                        style={{
+                          fontSize: '0.72rem',
+                          background: 'var(--bg-subtle)',
+                          color: 'var(--text-700)',
+                          padding: '0.15rem 0.5rem',
+                          borderRadius: 'var(--r-sm)',
+                          border: '1px solid var(--border-light)',
+                        }}
+                      >
+                        {alias}
                       </span>
-                    </button>
-                  );
-                })}
+                    ))}
+                  </div>
+                )}
+
+                {company.website && (
+                  <div style={{ marginTop: '0.625rem' }}>
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8125rem', color: 'var(--blue)', fontWeight: 600 }}
+                    >
+                      <span>{company.website.replace(/^https?:\/\//, '')}</span>
+                      <ExternalLink style={{ width: 13, height: 13 }} />
+                    </a>
+                  </div>
+                )}
               </div>
+            </div>
+
+            {/* Placement Seasons */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                <Calendar style={{ width: 14, height: 14, color: 'var(--text-400)' }} />
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-500)', fontWeight: 600 }}>Placement Seasons:</span>
+              </div>
+              <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
+                {company.placementYears && company.placementYears.length > 0 ? (
+                  company.placementYears.map((yr) => (
+                    <Badge
+                      key={yr}
+                      variant={yr === 2026 ? 'year2026' : yr === 2025 ? 'year2025' : 'year2024'}
+                    >
+                      {formatYearLabel(yr)}
+                    </Badge>
+                  ))
+                ) : (
+                  <Badge variant="year2026">Report – 2026</Badge>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {company.about && (
+            <div style={{ marginTop: '1.5rem', paddingTop: '1.375rem', borderTop: '1px solid var(--border-light)' }}>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-700)', lineHeight: 1.7 }}>{company.about}</p>
             </div>
           )}
 
-          {/* Active Experience Details Container */}
-          {activeExp && (
-            <div className="space-y-6">
-              {/* Experience Overview Light Banner */}
-              <div className="bg-white text-slate-900 rounded-2xl p-6 shadow-2xs border border-slate-200/90">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="text-lg font-bold text-slate-900 tracking-tight">
-                        {activeExp.role || 'Software Engineer'}
-                      </span>
-                      <Badge variant={activeExp.placementYear === 2026 ? 'year2026' : activeExp.placementYear === 2025 ? 'year2025' : 'year2024'}>
-                        {formatYearLabel(activeExp.placementYear)}
-                      </Badge>
+          {company.generalAdvice && company.generalAdvice.length > 0 && (
+            <div className="info-box info-box-amber" style={{ marginTop: '1.5rem', flexDirection: 'column', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.875rem' }}>
+                <Lightbulb style={{ width: 16, height: 16, color: 'var(--amber)', flexShrink: 0 }} />
+                <span>Key Preparation &amp; Interview Advice for {company.name}</span>
+              </div>
+              <ul style={{ paddingLeft: '1.25rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', lineHeight: 1.6 }}>
+                {company.generalAdvice.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Alumni Information Section */}
+        <div className="card" style={{ padding: '1.5rem 2rem', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.125rem', paddingBottom: '0.875rem', borderBottom: '1px solid var(--border-light)', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <div style={{ width: 38, height: 38, borderRadius: 'var(--r-md)', background: 'var(--blue-50)', color: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Users style={{ width: 18, height: 18 }} />
+              </div>
+              <div>
+                <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-900)', margin: 0 }}>
+                  Alumni Network &amp; Guidance for {company.name}
+                </h2>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-500)', marginTop: 2 }}>
+                  Connect with GECR Computer Department alumni working at {company.name}
+                </p>
+              </div>
+            </div>
+            <span className="badge badge-gray">
+              {alumni.length} {alumni.length === 1 ? 'Alumnus' : 'Alumni'}
+            </span>
+          </div>
+
+          {alumni.length > 0 ? (
+            <div className="company-alumni-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '0.875rem' }}>
+              {alumni.map((alum) => (
+                <div
+                  key={alum._id}
+                  style={{
+                    padding: '0.875rem 1rem',
+                    borderRadius: 'var(--r-lg)',
+                    border: '1px solid var(--border-light)',
+                    background: 'var(--bg-section)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                    <AlumniAvatar
+                      src={alum.profilePhoto}
+                      name={alum.name}
+                      size="md"
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {alum.name}
+                      </h3>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--text-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {alum.jobTitle || 'Software Engineer'}
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: 3 }}>
+                        <CompanyLogo src={company.logoUrl} name={company.name} size="sm" enableZoom={false} className="" />
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-500)', fontWeight: 600 }}>{company.name}</span>
+                      </div>
                     </div>
-                    <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                      <FolderArchive className="w-3.5 h-3.5" />
-                      <span>Source: {activeExp.sourceDocument || 'Placement Records'} ({activeExp.sourcePage || 'Reported'})</span>
-                    </span>
                   </div>
 
-                  <div className="px-3 py-1.5 rounded-lg bg-blue-50 text-xs font-semibold text-blue-800 border border-blue-100">
-                    Total {activeExp.rounds?.length || activeExp.totalRoundsCount || 0} Interview Rounds
+                  <a
+                    href={alum.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      tracker.trackEvent('alumni_linkedin_click', {
+                        company: company.name,
+                        alumnusName: alum.name,
+                        alumnusId: alum._id,
+                      });
+                    }}
+                    className="btn btn-sm"
+                    style={{ background: '#0a66c2', color: '#fff', borderColor: '#0a66c2', flexShrink: 0, fontSize: '0.75rem' }}
+                  >
+                    <ExternalLink style={{ width: 13, height: 13 }} />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ padding: '1.5rem', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--text-400)', background: 'var(--bg-section)', borderRadius: 'var(--r-lg)', border: '1px dashed var(--border)' }}>
+              No alumni profiles currently registered for {company.name}. Department alumni working here are invited to connect with the Training &amp; Placement cell.
+            </div>
+          )}
+        </div>
+
+        {/* Interview Experiences Section */}
+        {experiences.length > 0 ? (
+          <div>
+            {experiences.length > 1 && (
+              <div style={{ marginBottom: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.625rem' }}>
+                  <Layers style={{ width: 15, height: 15, color: 'var(--navy)' }} />
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-700)' }}>
+                    Select Interview Experience ({experiences.length} available)
+                  </span>
+                </div>
+                <div style={{ overflowX: 'auto', paddingBottom: 4 }} className="no-scrollbar">
+                  <div className="filter-tabs" style={{ flexWrap: 'nowrap' }}>
+                    {experiences.map((exp) => {
+                      const isActive = exp._id === activeExp?._id;
+                      const yearLabel = formatYearLabel(exp.placementYear);
+
+                      return (
+                        <button
+                          key={exp._id}
+                          onClick={() => {
+                            setActiveExperienceId(exp._id);
+                            tracker.trackEvent('experience_tab_switch', {
+                              company: company.name,
+                              season: yearLabel,
+                              role: exp.role || 'Software Engineer',
+                            });
+                          }}
+                          className={`filter-tab${isActive ? ' active' : ''}`}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                        >
+                          <span>{yearLabel}</span>
+                          <span style={{
+                            fontSize: '0.6875rem',
+                            padding: '0.1rem 0.45rem',
+                            borderRadius: 'var(--r-sm)',
+                            background: isActive ? 'rgba(255,255,255,0.16)' : 'var(--bg-subtle)',
+                            color: isActive ? '#fff' : 'var(--text-500)',
+                          }}>
+                            {exp.role || 'Software Engineer'}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
+              </div>
+            )}
 
-                {/* Process Overview */}
-                {activeExp.processOverview && (
-                  <p className="text-sm text-slate-600 leading-relaxed font-normal mb-4">
-                    {activeExp.processOverview}
-                  </p>
-                )}
+            {activeExp && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                {/* Experience Overview Card */}
+                <div className="card" style={{ padding: '1.5rem 2rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
+                        <span style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-900)' }}>
+                          {activeExp.role || 'Software Engineer'}
+                        </span>
+                        <Badge variant={activeExp.placementYear === 2026 ? 'year2026' : activeExp.placementYear === 2025 ? 'year2025' : 'year2024'}>
+                          {formatYearLabel(activeExp.placementYear)}
+                        </Badge>
+                      </div>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-400)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <FolderArchive style={{ width: 13, height: 13 }} />
+                        <span>Source: {activeExp.sourceDocument || 'Placement Records'} ({activeExp.sourcePage || 'Reported'})</span>
+                      </span>
+                    </div>
 
-                {/* Candidate Advice from Experience */}
-                {activeExp.advice && activeExp.advice.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-slate-100">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-800 block mb-2">
-                      Reported Candidate Advice &amp; Tips:
-                    </span>
-                    <ul className="space-y-1.5 text-xs text-slate-600 pl-4 list-disc leading-relaxed">
-                      {activeExp.advice.map((adv, idx) => (
-                        <li key={idx}>{adv}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Alumni Contributions */}
-                {activeExp.alumniContributions && activeExp.alumniContributions.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-slate-100">
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-700 block mb-2 flex items-center gap-1.5">
-                      <GitBranch className="w-4 h-4 text-blue-700" />
-                      <span>Alumni Solution Repository:</span>
-                    </span>
-                    <div className="space-y-2">
-                      {activeExp.alumniContributions.map((contrib, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="font-semibold text-slate-800">{contrib.name}</span>
-                            {contrib.githubUrl && (
-                              <a
-                                href={contrib.githubUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-blue-700 hover:text-blue-900 font-mono hover:underline"
-                              >
-                                <span>{contrib.githubUrl.replace('https://github.com/', '')}</span>
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                            )}
-                          </div>
-                          {contrib.notes && (
-                            <p className="text-slate-500 text-[11px] mt-1">{contrib.notes}</p>
-                          )}
-                        </div>
-                      ))}
+                    <div className="badge badge-navy" style={{ padding: '0.375rem 0.75rem', fontSize: '0.75rem' }}>
+                      Total {activeExp.rounds?.length || activeExp.totalRoundsCount || 0} Interview Rounds
                     </div>
                   </div>
-                )}
-              </div>
 
-              {/* Interview Rounds Header */}
-              <div className="flex items-center justify-between pt-2">
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+                  {activeExp.processOverview && (
+                    <p style={{ fontSize: '0.875rem', color: 'var(--text-700)', lineHeight: 1.7, marginBottom: '0.875rem' }}>
+                      {activeExp.processOverview}
+                    </p>
+                  )}
+
+                  {activeExp.advice && activeExp.advice.length > 0 && (
+                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-light)' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--amber)', display: 'block', marginBottom: '0.5rem' }}>
+                        Reported Candidate Advice &amp; Tips:
+                      </span>
+                      <ul style={{ paddingLeft: '1.125rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8125rem', color: 'var(--text-700)', lineHeight: 1.6 }}>
+                        {activeExp.advice.map((adv, idx) => (
+                          <li key={idx}>{adv}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {activeExp.alumniContributions && activeExp.alumniContributions.length > 0 && (
+                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-light)' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', display: 'flex', alignItems: 'center', gap: '0.375rem', marginBottom: '0.625rem' }}>
+                        <GitBranch style={{ width: 14, height: 14 }} />
+                        <span>Alumni Solution Repository:</span>
+                      </span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                        {activeExp.alumniContributions.map((contrib, idx) => (
+                          <div key={idx} style={{ padding: '0.75rem 1rem', background: 'var(--bg-section)', borderRadius: 'var(--r-lg)', border: '1px solid var(--border-light)', fontSize: '0.8125rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--text-900)' }}>{contrib.name}</span>
+                              {contrib.githubUrl && (
+                                <a
+                                  href={contrib.githubUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="mono"
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--blue)', fontSize: '0.75rem' }}
+                                >
+                                  <span>{contrib.githubUrl.replace('https://github.com/', '')}</span>
+                                  <ExternalLink style={{ width: 13, height: 13 }} />
+                                </a>
+                              )}
+                            </div>
+                            {contrib.notes && (
+                              <p style={{ color: 'var(--text-500)', fontSize: '0.75rem', marginTop: 4 }}>{contrib.notes}</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Interview Rounds Header */}
+                <div style={{ paddingTop: '0.25rem' }}>
+                  <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-900)', marginBottom: 4 }}>
                     Interview Rounds &amp; Preserved Questions
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--text-500)' }}>
                     Click any round to expand questions, problem statements, and constraints.
                   </p>
                 </div>
-              </div>
 
-              {/* Collapsible Rounds List */}
-              {activeExp.rounds && activeExp.rounds.length > 0 ? (
-                <div className="space-y-3">
-                  {activeExp.rounds.map((round, idx) => (
-                    <RoundAccordion
-                      key={round._id || idx}
-                      round={round}
-                      defaultOpen={idx === 0 || round.questions?.length <= 8}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 text-center bg-white rounded-xl border border-slate-200 text-slate-400 text-xs italic">
-                  Round details are summarized in the process overview above.
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      ) : (
-        <EmptyState
-          title="No interview experiences available"
-          description="There are currently no recorded interview experiences for this company."
-        />
-      )}
+                {activeExp.rounds && activeExp.rounds.length > 0 ? (
+                  <div>
+                    {activeExp.rounds.map((round, idx) => (
+                      <RoundAccordion
+                        key={round._id || idx}
+                        round={round}
+                        defaultOpen={idx === 0 || round.questions?.length <= 8}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-400)', fontSize: '0.8125rem', fontStyle: 'italic' }}>
+                    Round details are summarized in the process overview above.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <EmptyState
+            title="No interview experiences available"
+            description="There are currently no recorded interview experiences for this company."
+          />
+        )}
+      </div>
+
+      <style>{`
+        @media (min-width: 768px) { .company-alumni-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+      `}</style>
     </div>
   );
 };

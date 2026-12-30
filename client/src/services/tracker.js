@@ -20,8 +20,8 @@ function generateId(prefix = 'v') {
   const cryptoPart =
     typeof crypto !== 'undefined' && crypto.getRandomValues
       ? Array.from(crypto.getRandomValues(new Uint8Array(4)))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('')
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('')
       : Math.random().toString(36).substring(2, 8);
 
   return `${prefix}_${timestamp}_${randomPart}${cryptoPart}`;
@@ -107,9 +107,20 @@ function sendPayload(endpoint, payload, useBeacon = false) {
     }
   }
 
+  const token = (() => {
+    try {
+      return localStorage.getItem('placement_auth_token') || localStorage.getItem('placement_admin_token');
+    } catch {
+      return null;
+    }
+  })();
+
   fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: data,
     keepalive: true,
   }).catch(() => {

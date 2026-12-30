@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, HelpCircle, AlertTriangle } from 'lucide-react';
+import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import { Badge } from './Badge';
 import { QuestionItem } from './QuestionItem';
 
@@ -11,61 +11,71 @@ export const RoundAccordion = ({ round, defaultOpen = false }) => {
   const questionsCount = round.questions?.length || 0;
 
   return (
-    <div className="border border-slate-200 rounded-2xl bg-white mb-3 shadow-sm overflow-hidden transition-all duration-200 hover:border-blue-200 hover:shadow-md">
+    <div className="accordion" style={{ marginBottom: '0.75rem', boxShadow: 'var(--shadow-xs)' }}>
       {/* Header */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 text-left bg-white hover:bg-slate-50/80 transition-colors cursor-pointer select-none"
+        className="accordion-header"
+        style={{ width: '100%', textAlign: 'left' }}
         aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-3 flex-1 flex-wrap">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 font-bold text-xs text-slate-700 border border-slate-200">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, flexWrap: 'wrap' }}>
+          <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 30,
+            height: 30,
+            borderRadius: 'var(--r-md)',
+            background: 'var(--navy)',
+            color: '#fff',
+            fontWeight: 700,
+            fontSize: '0.75rem',
+            flexShrink: 0,
+          }}>
             R{round.roundNumber}
           </span>
-          <h3 className="text-base font-semibold text-slate-900 mr-2">{round.roundName}</h3>
+          <h3 style={{ fontSize: '0.96875rem', fontWeight: 700, color: 'var(--text-900)', margin: 0 }}>{round.roundName}</h3>
           <Badge variant={round.roundType}>{round.roundType}</Badge>
 
-          <span className="text-xs text-slate-500 font-medium ml-auto sm:ml-2">
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-500)', fontWeight: 500, marginLeft: 'auto' }}>
             {questionsCount} {questionsCount === 1 ? 'Question' : 'Questions'}
           </span>
         </div>
 
-        <div className="ml-3 text-slate-400 p-1">
-          {isOpen ? <ChevronUp className="w-5 h-5 text-slate-600" /> : <ChevronDown className="w-5 h-5" />}
+        <div style={{ marginLeft: '0.5rem', color: 'var(--text-400)', display: 'flex', alignItems: 'center' }}>
+          {isOpen ? <ChevronUp style={{ width: 18, height: 18, color: 'var(--navy)' }} /> : <ChevronDown style={{ width: 18, height: 18 }} />}
         </div>
       </button>
 
       {/* Collapsible Content */}
       {isOpen && (
-        <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/30">
-          {/* Description */}
+        <div className="accordion-body" style={{ paddingTop: '1rem', background: 'var(--bg-page)' }}>
           {round.description && (
-            <p className="text-sm text-slate-600 mb-3 leading-relaxed">
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-700)', marginBottom: '0.875rem', lineHeight: 1.65 }}>
               {round.description}
             </p>
           )}
 
-          {/* Special Instructions (e.g., TSS no-library rule) */}
           {round.instructions && (
-            <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="alert alert-warn" style={{ marginBottom: '1rem', fontSize: '0.8125rem' }}>
+              <AlertTriangle style={{ width: 16, height: 16, flexShrink: 0, marginTop: 2 }} />
               <div>
-                <span className="font-semibold block mb-0.5">Special Interview Instruction:</span>
+                <span style={{ fontWeight: 700, display: 'block', marginBottom: 2 }}>Special Interview Instruction:</span>
                 <span>{round.instructions}</span>
               </div>
             </div>
           )}
 
-          {/* Questions List */}
           {questionsCount > 0 ? (
-            <div className="bg-white rounded-lg border border-slate-200 divide-y divide-slate-100 p-2">
+            <div style={{ background: '#fff', borderRadius: 'var(--r-lg)', border: '1px solid var(--border-light)', padding: '0.5rem' }}>
               {round.questions.map((q, idx) => (
                 <QuestionItem key={q._id || idx} question={q} index={idx} />
               ))}
             </div>
           ) : (
-            <div className="text-xs text-slate-400 italic py-3 text-center">
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-400)', fontStyle: 'italic', padding: '0.75rem 0', textAlign: 'center' }}>
               Detailed question descriptions are recorded in the process overview above.
             </div>
           )}

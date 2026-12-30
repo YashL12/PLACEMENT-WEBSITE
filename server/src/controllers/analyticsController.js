@@ -3,6 +3,7 @@ const Visitor = require('../models/Visitor');
 const VisitorSession = require('../models/VisitorSession');
 const PageView = require('../models/PageView');
 const UserEvent = require('../models/UserEvent');
+const User = require('../models/User');
 const { parseUserAgent } = require('../utils/uaParser');
 const { resolveLocation, getClientIp } = require('../utils/geoIpLookup');
 
@@ -156,7 +157,12 @@ const trackEvent = async (req, res) => {
         pageTitle,
         enteredAt: now,
         referrer,
+        ...(req.authUserId ? { userId: req.authUserId } : {}),
       });
+    }
+
+    if (req.authUserId) {
+      await User.updateOne({ _id: req.authUserId }, { lastActiveAt: now }).catch(() => {});
     }
 
     // 3. Upsert Visitor Record
@@ -181,6 +187,7 @@ const trackEvent = async (req, res) => {
         lastSessionId: sessionId,
         lastPageUrl: pageUrl,
         userAgent: (req.headers['user-agent'] || '').substring(0, 300),
+        ...(req.authUserId ? { userId: req.authUserId } : {}),
       });
     } else {
       const isNewSession = existingVisitor.lastSessionId !== sessionId;
@@ -190,6 +197,9 @@ const trackEvent = async (req, res) => {
         lastPageUrl: pageUrl,
         $inc: { totalPageViews: 1 },
       };
+      if (req.authUserId && !existingVisitor.userId) {
+        updateData.userId = req.authUserId;
+      }
       if (isNewSession) {
         updateData.$inc.totalSessions = 1;
         updateData.isReturning = true;
@@ -224,6 +234,7 @@ const trackEvent = async (req, res) => {
         os: ua.os,
         country: geo.country,
         city: geo.city,
+        ...(req.authUserId ? { userId: req.authUserId } : {}),
       });
     } else {
       const durationSeconds = Math.max(
@@ -238,6 +249,7 @@ const trackEvent = async (req, res) => {
           duration: durationSeconds,
           isBounce: false,
           $inc: { pageViewCount: 1 },
+          ...(req.authUserId && !existingSession.userId ? { userId: req.authUserId } : {}),
         }
       );
     }
@@ -374,12 +386,14 @@ const trackUserEvent = async (req, res) => {
       metadata: safeMetadata,
       pageUrl: (pageUrl || '').substring(0, 300),
       timestamp: now,
+      ...(req.authUserId ? { userId: req.authUserId } : {}),
     });
 
     // Touch session and visitor
     await Promise.all([
       VisitorSession.updateOne({ sessionId }, { lastActivityAt: now }).catch(() => {}),
       Visitor.updateOne({ visitorId }, { lastVisit: now }).catch(() => {}),
+      req.authUserId ? User.updateOne({ _id: req.authUserId }, { lastActiveAt: now }).catch(() => {}) : Promise.resolve(),
     ]);
 
     return res.status(200).json({ success: true });
@@ -403,6 +417,8 @@ const getDashboardOverview = async (req, res) => {
     const { range = '7d', startDate, endDate } = req.query;
     const { start, end, prevStart, prevEnd } = getDateRanges(range, startDate, endDate);
     const activeThreshold = new Date(Date.now() - 5 * 60 * 1000); // active in last 5 minutes
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
 
     // ── CURRENT PERIOD METRICS ──
     const [
@@ -413,6 +429,9 @@ const getDashboardOverview = async (req, res) => {
       newVisitorsCount,
       returningVisitorsCount,
       sessionMetrics,
+      totalRegisteredUsers,
+      activeUsersToday,
+      newRegisteredUsersCount,
     ] = await Promise.all([
       VisitorSession.countDocuments({ startedAt: { $gte: start, $lte: end } }),
       VisitorSession.distinct('visitorId', { startedAt: { $gte: start, $lte: end } }).then((res) => res.length),
@@ -434,6 +453,9 @@ const getDashboardOverview = async (req, res) => {
           },
         },
       ]),
+      User.countDocuments(),
+      User.countDocuments({ lastActiveAt: { $gte: todayStart } }),
+      User.countDocuments({ createdAt: { $gte: start, $lte: end } }),
     ]);
 
     // ── PREVIOUS PERIOD METRICS (FOR PERCENTAGE DELTAS) ──
@@ -513,6 +535,15 @@ const getDashboardOverview = async (req, res) => {
           prevValue: prevBounceRate,
           change: currentBounceRate - prevBounceRate,
         },
+        totalRegisteredUsers: {
+          value: totalRegisteredUsers,
+        },
+        activeUsersToday: {
+          value: activeUsersToday,
+        },
+        newRegisteredUsers: {
+          value: newRegisteredUsersCount,
+        },
         dateRange: {
           range,
           start,
@@ -533,16 +564,18 @@ const getDashboardOverview = async (req, res) => {
  */
 const getVisitorTrends = async (req, res) => {
   try {
-    const { range = '7d', startDate, endDate } = req.query;
+    const { range = '7d', startDate, endDate, granularity = 'daily' } = req.query;
     const { start, end } = getDateRanges(range, startDate, endDate);
 
-    const isHourly = range === 'today' || range === 'yesterday';
+    const isHourly = (range === 'today' || range === 'yesterday') && granularity === 'daily';
 
-    let dateFormat;
+    let dateFormat = '%Y-%m-%d';
     if (isHourly) {
       dateFormat = '%Y-%m-%d %H:00';
-    } else {
-      dateFormat = '%Y-%m-%d';
+    } else if (granularity === 'weekly') {
+      dateFormat = '%Y-W%V';
+    } else if (granularity === 'monthly') {
+      dateFormat = '%Y-%m';
     }
 
     const [pageViewsSeries, sessionsSeries] = await Promise.all([
@@ -609,31 +642,42 @@ const getPageAnalytics = async (req, res) => {
     const { range = '7d', startDate, endDate, limit = 20 } = req.query;
     const { start, end } = getDateRanges(range, startDate, endDate);
 
-    const pages = await PageView.aggregate([
-      { $match: { enteredAt: { $gte: start, $lte: end } } },
-      {
-        $group: {
-          _id: '$pageUrl',
-          pageTitle: { $first: '$pageTitle' },
-          totalViews: { $sum: 1 },
-          uniqueVisitors: { $addToSet: '$visitorId' },
-          avgTimeSpent: { $avg: '$timeSpent' },
+    const [pages, totalViewsInRange] = await Promise.all([
+      PageView.aggregate([
+        { $match: { enteredAt: { $gte: start, $lte: end } } },
+        {
+          $group: {
+            _id: '$pageUrl',
+            pageTitle: { $first: '$pageTitle' },
+            totalViews: { $sum: 1 },
+            uniqueVisitors: { $addToSet: '$visitorId' },
+            avgTimeSpent: { $avg: '$timeSpent' },
+          },
         },
-      },
-      {
-        $project: {
-          pageUrl: '$_id',
-          pageTitle: { $ifNull: ['$pageTitle', '$_id'] },
-          totalViews: 1,
-          uniqueVisitors: { $size: '$uniqueVisitors' },
-          avgTimeSpent: { $round: [{ $ifNull: ['$avgTimeSpent', 0] }, 0] },
+        {
+          $project: {
+            pageUrl: '$_id',
+            pageTitle: { $ifNull: ['$pageTitle', '$_id'] },
+            totalViews: 1,
+            uniqueVisitors: { $size: '$uniqueVisitors' },
+            avgTimeSpent: { $round: [{ $ifNull: ['$avgTimeSpent', 0] }, 0] },
+          },
         },
-      },
-      { $sort: { totalViews: -1 } },
-      { $limit: parseInt(limit, 10) || 20 },
+        { $sort: { totalViews: -1 } },
+        { $limit: parseInt(limit, 10) || 20 },
+      ]),
+      PageView.countDocuments({ enteredAt: { $gte: start, $lte: end } }),
     ]);
 
-    return res.status(200).json({ success: true, data: pages });
+    const enriched = pages.map((p) => ({
+      ...p,
+      trafficPercent:
+        totalViewsInRange > 0
+          ? Number(((p.totalViews / totalViewsInRange) * 100).toFixed(1))
+          : 0,
+    }));
+
+    return res.status(200).json({ success: true, data: enriched });
   } catch (error) {
     console.error('Error fetching page analytics:', error);
     return res.status(500).json({ success: false, message: 'Failed to fetch page analytics' });
@@ -1328,6 +1372,106 @@ const purgeVisitorData = async (req, res) => {
   }
 };
 
+/**
+ * Authenticated Normal User Activity Analytics (Admin Only)
+ */
+const getUserActivityAnalytics = async (req, res) => {
+  try {
+    const { range = '7d', startDate, endDate } = req.query;
+    const { start, end } = getDateRanges(range, startDate, endDate);
+
+    const [users, pageCountsByUser, recentAuthPages, dailyAuthTrend] = await Promise.all([
+      User.find({})
+        .select('fullName enrollmentNumber isActive lastLogin lastActiveAt createdAt')
+        .sort({ lastActiveAt: -1, lastLogin: -1 })
+        .limit(50)
+        .lean(),
+      PageView.aggregate([
+        { $match: { userId: { $ne: null }, enteredAt: { $gte: start, $lte: end } } },
+        {
+          $group: {
+            _id: '$userId',
+            pageViews: { $sum: 1 },
+            lastPageAt: { $max: '$enteredAt' },
+            topPages: { $addToSet: '$pageUrl' },
+          },
+        },
+      ]),
+      PageView.find({ userId: { $ne: null }, enteredAt: { $gte: start, $lte: end } })
+        .select('userId pageUrl pageTitle enteredAt timeSpent')
+        .sort({ enteredAt: -1 })
+        .limit(25)
+        .populate('userId', 'fullName enrollmentNumber')
+        .lean(),
+      PageView.aggregate([
+        { $match: { userId: { $ne: null }, enteredAt: { $gte: start, $lte: end } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$enteredAt' } },
+            pageViews: { $sum: 1 },
+            activeUsers: { $addToSet: '$userId' },
+          },
+        },
+        {
+          $project: {
+            date: '$_id',
+            pageViews: 1,
+            activeUsers: { $size: '$activeUsers' },
+          },
+        },
+        { $sort: { date: 1 } },
+      ]),
+    ]);
+
+    const countMap = new Map();
+    pageCountsByUser.forEach((item) => {
+      countMap.set(String(item._id), {
+        pageViews: item.pageViews,
+        lastPageAt: item.lastPageAt,
+        pagesVisitedCount: (item.topPages || []).length,
+      });
+    });
+
+    const userActivities = users.map((u) => {
+      const stats = countMap.get(String(u._id)) || {
+        pageViews: 0,
+        lastPageAt: null,
+        pagesVisitedCount: 0,
+      };
+      return {
+        _id: u._id,
+        fullName: u.fullName,
+        enrollmentNumber: u.enrollmentNumber || null,
+        isActive: u.isActive,
+        lastLogin: u.lastLogin,
+        lastActiveAt: u.lastActiveAt,
+        pageViewsInRange: stats.pageViews,
+        uniquePagesInRange: stats.pagesVisitedCount,
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        users: userActivities,
+        recentAuthPages: recentAuthPages.map((p) => ({
+          _id: p._id,
+          userName: p.userId?.fullName || 'Student User',
+          enrollmentNumber: p.userId?.enrollmentNumber || null,
+          pageUrl: p.pageUrl,
+          pageTitle: p.pageTitle,
+          enteredAt: p.enteredAt,
+          timeSpent: p.timeSpent || 0,
+        })),
+        dailyTrend: dailyAuthTrend,
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching user activity analytics:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch user activity analytics' });
+  }
+};
+
 module.exports = {
   trackEvent,
   trackUserEvent,
@@ -1345,6 +1489,7 @@ module.exports = {
   getSearchAnalytics,
   getFeatureEngagement,
   getUserJourneys,
+  getUserActivityAnalytics,
   exportAnalyticsCsv,
   purgeVisitorData,
 };

@@ -2,40 +2,34 @@ import React from 'react';
 
 export const CompanyCardSkeleton = () => {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between overflow-hidden animate-pulse">
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start gap-4 mb-4">
-          {/* Logo Skeleton */}
-          <div className="w-11 h-11 rounded-xl bg-slate-100 flex-shrink-0" />
-          <div className="flex-1 min-w-0 space-y-2">
-            {/* Title Skeleton */}
-            <div className="h-4 bg-slate-200 rounded-md w-3/4" />
-            {/* Aliases Skeleton */}
-            <div className="flex gap-1.5 pt-0.5">
-              <div className="h-3 bg-slate-100 rounded w-12" />
-              <div className="h-3 bg-slate-100 rounded w-16" />
+    <div className="company-card">
+      <div className="company-card-body">
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.875rem', marginBottom: '1rem' }}>
+          <div className="skeleton-shimmer" style={{ width: 48, height: 48, borderRadius: 'var(--r-lg)', flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="skeleton-shimmer" style={{ height: 16, width: '75%' }} />
+            <div style={{ display: 'flex', gap: '0.375rem' }}>
+              <div className="skeleton-shimmer" style={{ height: 12, width: 48 }} />
+              <div className="skeleton-shimmer" style={{ height: 12, width: 64 }} />
             </div>
           </div>
         </div>
 
-        {/* Description Skeleton */}
-        <div className="space-y-1.5 mb-5">
-          <div className="h-3 bg-slate-100 rounded w-full" />
-          <div className="h-3 bg-slate-100 rounded w-4/5" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1.125rem' }}>
+          <div className="skeleton-shimmer" style={{ height: 12, width: '100%' }} />
+          <div className="skeleton-shimmer" style={{ height: 12, width: '80%' }} />
         </div>
 
-        {/* Tags Skeleton */}
-        <div className="flex items-center gap-2">
-          <div className="h-3 bg-slate-100 rounded w-14" />
-          <div className="h-5 bg-slate-100 rounded-full w-12" />
-          <div className="h-5 bg-slate-100 rounded-full w-12" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div className="skeleton-shimmer" style={{ height: 14, width: 56 }} />
+          <div className="skeleton-shimmer" style={{ height: 20, width: 52, borderRadius: 'var(--r-full)' }} />
+          <div className="skeleton-shimmer" style={{ height: 20, width: 52, borderRadius: 'var(--r-full)' }} />
         </div>
       </div>
 
-      {/* Footer Skeleton */}
-      <div className="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-        <div className="h-3.5 bg-slate-200 rounded w-24" />
-        <div className="h-3.5 bg-slate-200 rounded w-20" />
+      <div className="company-card-footer">
+        <div className="skeleton-shimmer" style={{ height: 14, width: 96 }} />
+        <div className="skeleton-shimmer" style={{ height: 14, width: 80 }} />
       </div>
     </div>
   );

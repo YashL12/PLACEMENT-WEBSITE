@@ -18,11 +18,12 @@ const {
   getSearchAnalytics,
   getFeatureEngagement,
   getUserJourneys,
+  getUserActivityAnalytics,
   exportAnalyticsCsv,
   purgeVisitorData,
 } = require('../controllers/analyticsController');
 
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 const { analyticsTrackingLimiter } = require('../middleware/rateLimiter');
 const {
   validateTrackEvent,
@@ -31,9 +32,9 @@ const {
 } = require('../validators/analyticsValidator');
 
 // ── Public Anonymous Tracking Endpoints (Throttled & Validated) ──────────────
-router.post('/track', analyticsTrackingLimiter, validateTrackEvent, trackEvent);
-router.post('/event', analyticsTrackingLimiter, trackUserEvent);
-router.post('/heartbeat', analyticsTrackingLimiter, validateHeartbeat, heartbeat);
+router.post('/track', analyticsTrackingLimiter, optionalAuth, validateTrackEvent, trackEvent);
+router.post('/event', analyticsTrackingLimiter, optionalAuth, trackUserEvent);
+router.post('/heartbeat', analyticsTrackingLimiter, optionalAuth, validateHeartbeat, heartbeat);
 router.post('/leave', analyticsTrackingLimiter, validateLeavePage, leavePage);
 
 // ── Admin Protected Analytics Endpoints ─────────────────────────────────────
@@ -46,6 +47,7 @@ router.get('/sources', protect, getTrafficSources);
 router.get('/searches', protect, getSearchAnalytics);
 router.get('/engagement', protect, getFeatureEngagement);
 router.get('/journeys', protect, getUserJourneys);
+router.get('/user-activity', protect, getUserActivityAnalytics);
 router.get('/realtime', protect, getRealtimeVisitors);
 router.get('/visitors', protect, getVisitorsList);
 router.get('/visitors/:visitorId', protect, getVisitorDetails);

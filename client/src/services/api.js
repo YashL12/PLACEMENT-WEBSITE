@@ -51,7 +51,9 @@ export function clearClientCache(prefix = null) {
 }
 
 function getAuthHeaders() {
-  const token = localStorage.getItem('placement_admin_token');
+  const token =
+    localStorage.getItem('placement_auth_token') ||
+    localStorage.getItem('placement_admin_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -751,6 +753,114 @@ export const api = {
     a.click();
     a.remove();
     window.URL.revokeObjectURL(url);
+  },
+
+  // ─── Unified Authentication & User Management APIs ──────────────────────────
+  async login(loginId, password) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ loginId, password }),
+    });
+    return handleResponse(res);
+  },
+
+  async getAuthProfile() {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/auth/me`, {
+      headers: { ...getAuthHeaders() },
+    });
+    return handleResponse(res);
+  },
+
+  async changePassword(currentPassword, newPassword, confirmPassword) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+    });
+    return handleResponse(res);
+  },
+
+  async logoutRequest() {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/auth/logout`, {
+      method: 'POST',
+      headers: { ...getAuthHeaders() },
+    });
+    return handleResponse(res);
+  },
+
+  async getUsers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users?${query}`, {
+      headers: { ...getAuthHeaders() },
+    });
+    return handleResponse(res);
+  },
+
+  async createUser(payload) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(payload),
+    });
+    return handleResponse(res);
+  },
+
+  async updateUser(id, payload) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(payload),
+    });
+    return handleResponse(res);
+  },
+
+  async toggleUserStatus(id, isActive) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users/${id}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({ isActive }),
+    });
+    return handleResponse(res);
+  },
+
+  async resetUserPassword(id, payload) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users/${id}/reset-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify(payload),
+    });
+    return handleResponse(res);
+  },
+
+  async getUserActivity(id) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/admin/users/${id}/activity`, {
+      headers: { ...getAuthHeaders() },
+    });
+    return handleResponse(res);
+  },
+
+  async getAnalyticsUserActivity(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const res = await fetchWithTimeout(`${API_BASE_URL}/analytics/user-activity?${query}`, {
+      headers: { ...getAuthHeaders() },
+    });
+    return handleResponse(res);
   },
 
   async purgeAnalyticsData(payload) {

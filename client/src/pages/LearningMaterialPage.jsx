@@ -334,35 +334,35 @@ export const LearningMaterialPage = () => {
   const hasFilters = searchQuery || (selectedCategory && selectedCategory !== 'All Notes');
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-page)' }}>
+    <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }} className="page-fade-in">
       {/* Page Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div style={{ background: '#fff', borderBottom: '1px solid var(--border-light)', padding: '2.25rem 0 1.875rem' }}>
+        <div className="container">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem', flexWrap: 'wrap' }}>
             <div>
-              <div className="section-eyebrow mb-3">
-                <BookOpen className="w-3 h-3" aria-hidden="true" />
+              <div className="section-eyebrow" style={{ marginBottom: '0.75rem' }}>
+                <BookOpen style={{ width: 12, height: 12 }} aria-hidden="true" />
                 Verified Study Material
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+              <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, color: 'var(--text-900)', letterSpacing: '-0.025em', marginBottom: '0.5rem' }}>
                 Placement Preparation Notes
               </h1>
-              <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-500)', maxWidth: 640, lineHeight: 1.65 }}>
                 Handwritten notes, problem sheets, and interview guides curated by{' '}
-                <strong className="text-slate-700 font-semibold">Yash Lakhani</strong> for GECR
+                <strong style={{ color: 'var(--text-700)', fontWeight: 600 }}>Yash Lakhani</strong> for GECR
                 students. View each note individually, preview online, or open directly in Google Drive.
               </p>
             </div>
 
             {/* Quick stats pill */}
-            <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl self-start md:self-auto">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700 font-extrabold text-lg">
+            <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', padding: '0.875rem 1.25rem', background: 'var(--bg-section)' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 'var(--r-lg)', background: 'var(--navy)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.125rem' }}>
                 22
               </div>
-              <div className="text-xs">
-                <div className="font-bold text-slate-800">Verified Notes</div>
-                <div className="text-slate-500 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 inline" /> 100% Free for GECR
+              <div style={{ fontSize: '0.75rem' }}>
+                <div style={{ fontWeight: 700, color: 'var(--text-900)' }}>Verified Notes</div>
+                <div style={{ color: 'var(--text-500)', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                  <CheckCircle2 style={{ width: 12, height: 12, color: 'var(--green)' }} /> 100% Free for GECR
                 </div>
               </div>
             </div>
@@ -370,26 +370,38 @@ export const LearningMaterialPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* ─── Google Drive Folder Direct Access Banner ─── */}
-        <div className="mb-8 bg-slate-900 rounded-xl p-5 sm:p-6 border border-slate-800 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 bg-slate-800 border border-slate-700 rounded-lg flex items-center justify-center shrink-0">
-              <FolderArchive className="w-5 h-5 text-blue-400" aria-hidden="true" />
+      <div className="container" style={{ padding: '2rem 1.25rem 3.5rem' }}>
+        {/* Google Drive Folder Direct Access Banner */}
+        <div style={{
+          marginBottom: '1.75rem',
+          background: 'var(--navy)',
+          borderRadius: 'var(--r-xl)',
+          padding: '1.375rem 1.75rem',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '1.25rem',
+          flexWrap: 'wrap',
+          boxShadow: 'var(--shadow-md)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+            <div style={{ width: 42, height: 42, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 'var(--r-lg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FolderArchive style={{ width: 20, height: 20, color: 'var(--amber-light)' }} aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                <span style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--amber-light)' }}>
                   Google Drive Archive
                 </span>
-                <span className="px-2 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-medium border border-slate-700">
+                <span style={{ padding: '0.1rem 0.5rem', borderRadius: 'var(--r-full)', background: 'rgba(255,255,255,0.12)', color: '#e2e8f0', fontSize: '0.65rem', fontWeight: 600 }}>
                   Shared Folder
                 </span>
               </div>
-              <h2 className="text-base font-bold text-white mb-0.5">
+              <h2 style={{ fontSize: '1.0625rem', fontWeight: 700, color: '#fff', marginBottom: '0.25rem' }}>
                 Complete Placement Preparation Drive
               </h2>
-              <p className="text-xs text-slate-400 max-w-xl leading-relaxed">
+              <p style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.72)', maxWidth: 560, lineHeight: 1.55 }}>
                 Browse all 22 verified documents below, or open the shared Google Drive folder to access
                 the raw repository in one place.
               </p>
@@ -401,21 +413,18 @@ export const LearningMaterialPage = () => {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => tracker.trackDownload('Complete Placement Drive Folder', 'Archive', 'Folder')}
-            className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors cursor-pointer"
+            className="btn btn-amber btn-sm"
             aria-label="Open Google Drive folder in a new tab"
           >
             <span>Open Drive Folder</span>
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            <ExternalLink style={{ width: 14, height: 14 }} aria-hidden="true" />
           </a>
         </div>
 
-        {/* ─── Search + Category Filter Section ─── */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-7 space-y-4">
-          {/* Search Bar */}
-          <div className="relative flex items-center">
-            <div className="absolute left-3.5 text-slate-400 pointer-events-none" aria-hidden="true">
-              <Search className="w-4 h-4" />
-            </div>
+        {/* Search + Category Filter Section */}
+        <div className="card" style={{ padding: '1.125rem 1.25rem', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="search-bar" style={{ padding: '0.35rem 0.5rem 0.35rem 0.875rem', boxShadow: 'none' }}>
+            <Search style={{ width: 17, height: 17, color: 'var(--text-400)', flexShrink: 0, marginRight: '0.625rem' }} aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -428,8 +437,8 @@ export const LearningMaterialPage = () => {
                 }
               }}
               placeholder="Search by topic, subject, language (e.g., DSA, Java, SQL, Aptitude, Leetcode)..."
-              className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
               aria-label="Search notes"
+              style={{ padding: '0.4rem 0' }}
             />
             {searchQuery && (
               <button
@@ -437,82 +446,77 @@ export const LearningMaterialPage = () => {
                   setSearchQuery('');
                   updateFilters({ search: '' });
                 }}
-                className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                className="btn-ghost"
+                style={{ padding: '0.35rem', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 aria-label="Clear search"
               >
-                <X className="w-4 h-4" />
+                <X style={{ width: 15, height: 15 }} />
               </button>
             )}
           </div>
 
           {/* Category Filter Chips */}
-          <div
-            className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-            role="group"
-            aria-label="Filter by subject"
-          >
-            {CATEGORIES.map((cat) => {
-              const active =
-                (!selectedCategory && cat === 'All Notes') || selectedCategory === cat;
-              const count = categoryCounts[cat] || 0;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    const next = cat === 'All Notes' ? '' : cat;
-                    setSelectedCategory(next);
-                    updateFilters({ category: next });
-                  }}
-                  aria-pressed={active}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                  }`}
-                >
-                  <span>{cat}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                    }`}
+          <div style={{ overflowX: 'auto', paddingBottom: 2 }} className="no-scrollbar" role="group" aria-label="Filter by subject">
+            <div className="filter-tabs" style={{ flexWrap: 'nowrap' }}>
+              {CATEGORIES.map((cat) => {
+                const active =
+                  (!selectedCategory && cat === 'All Notes') || selectedCategory === cat;
+                const count = categoryCounts[cat] || 0;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => {
+                      const next = cat === 'All Notes' ? '' : cat;
+                      setSelectedCategory(next);
+                      updateFilters({ category: next });
+                    }}
+                    aria-pressed={active}
+                    className={`filter-tab${active ? ' active' : ''}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{cat}</span>
+                    <span style={{
+                      fontSize: '0.65rem',
+                      padding: '0.05rem 0.4rem',
+                      borderRadius: 'var(--r-full)',
+                      background: active ? 'rgba(255,255,255,0.18)' : 'var(--bg-subtle)',
+                      color: active ? '#fff' : 'var(--text-500)',
+                    }}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* ─── Results Meta Bar ─── */}
-        <div className="flex items-center justify-between text-xs text-slate-500 font-medium mb-5 px-1">
-          <div className="flex items-center gap-2">
-            <span>
-              Showing <strong className="text-slate-800 font-bold">{filteredNotes.length}</strong> of{' '}
-              <strong className="text-slate-800 font-bold">{VERIFIED_DRIVE_NOTES.length}</strong>{' '}
-              individual notes from Yash Lakhani's Google Drive
-              {selectedCategory && selectedCategory !== 'All Notes' && (
-                <>
-                  {' '}
-                  in &ldquo;<span className="text-blue-600 font-semibold">{selectedCategory}</span>&rdquo;
-                </>
-              )}
-            </span>
-          </div>
+        {/* Results Meta Bar */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--text-500)', fontWeight: 500, marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span>
+            Showing <strong style={{ color: 'var(--text-900)' }}>{filteredNotes.length}</strong> of{' '}
+            <strong style={{ color: 'var(--text-900)' }}>{VERIFIED_DRIVE_NOTES.length}</strong>{' '}
+            individual notes from Yash Lakhani&apos;s Google Drive
+            {selectedCategory && selectedCategory !== 'All Notes' && (
+              <>
+                {' '}in &ldquo;<strong style={{ color: 'var(--blue)' }}>{selectedCategory}</strong>&rdquo;
+              </>
+            )}
+          </span>
 
           {hasFilters && (
             <button
               onClick={handleClearFilters}
-              className="text-blue-600 hover:text-blue-800 font-semibold transition-colors cursor-pointer"
+              style={{ color: 'var(--blue)', fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer' }}
             >
               Reset filters
             </button>
           )}
         </div>
 
-        {/* ─── Individual Notes Grid ─── */}
+        {/* Individual Notes Grid */}
         {filteredNotes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="notes-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }}>
             {filteredNotes.map((note) => {
               const colorConfig =
                 CATEGORY_COLORS[note.category] || CATEGORY_COLORS['DSA & Problem Solving'];
@@ -522,45 +526,38 @@ export const LearningMaterialPage = () => {
               return (
                 <article
                   key={note.id}
-                  className={`bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group ${colorConfig.accent}`}
+                  className="card card-interactive"
+                  style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}
                 >
-                  <div className="p-5 sm:p-6">
-                    {/* Top Row: Category badge & PDF pill */}
-                    <div className="flex items-start justify-between gap-2 mb-3.5">
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${colorConfig.badge}`}
-                      >
+                  <div style={{ padding: '1.375rem 1.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.875rem' }}>
+                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${colorConfig.badge}`}>
                         {note.category}
                       </span>
-                      <span className="text-[10px] font-mono font-bold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 flex-shrink-0">
+                      <span className="mono" style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-500)', background: 'var(--bg-subtle)', padding: '0.15rem 0.45rem', borderRadius: 'var(--r-sm)', border: '1px solid var(--border-light)', flexShrink: 0 }}>
                         PDF
                       </span>
                     </div>
 
-                    {/* Note Title & Icon */}
-                    <div className="flex items-start gap-3 mb-2.5">
-                      <div
-                        className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${colorConfig.iconBg}`}
-                      >
-                        <FileText className="w-4.5 h-4.5" aria-hidden="true" />
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.625rem' }}>
+                      <div className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${colorConfig.iconBg}`}>
+                        <FileText style={{ width: 17, height: 17 }} aria-hidden="true" />
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
+                      <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-900)', lineHeight: 1.35 }}>
                         {note.title}
                       </h3>
                     </div>
 
-                    {/* Note Description */}
-                    <p className="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-3">
+                    <p style={{ fontSize: '0.8125rem', color: 'var(--text-500)', lineHeight: 1.6, marginBottom: '0.875rem' }}>
                       {note.description}
                     </p>
 
-                    {/* Tags */}
                     {note.tags && note.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-3.5">
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.875rem' }}>
                         {note.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] font-medium bg-slate-50 text-slate-600 px-2 py-0.5 rounded border border-slate-200/80"
+                            style={{ fontSize: '0.6875rem', fontWeight: 500, background: 'var(--bg-section)', color: 'var(--text-500)', padding: '0.15rem 0.45rem', borderRadius: 'var(--r-sm)', border: '1px solid var(--border-light)' }}
                           >
                             #{tag}
                           </span>
@@ -568,48 +565,47 @@ export const LearningMaterialPage = () => {
                       </div>
                     )}
 
-                    {/* Original File Name */}
-                    <div className="text-[11px] text-slate-400 font-mono truncate border-t border-slate-100 pt-2.5 flex items-center gap-1.5">
-                      <span className="text-slate-300">File:</span>
-                      <span className="truncate text-slate-500">{note.fileName}</span>
+                    <div className="mono" style={{ fontSize: '0.6875rem', color: 'var(--text-400)', borderTop: '1px solid var(--border-light)', paddingTop: '0.625rem', display: 'flex', alignItems: 'center', gap: '0.35rem', overflow: 'hidden' }}>
+                      <span style={{ color: 'var(--text-300)' }}>File:</span>
+                      <span style={{ color: 'var(--text-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{note.fileName}</span>
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="px-5 sm:px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center gap-2">
-                    {/* Preview Button (In-app modal) */}
+                  <div style={{ padding: '0.75rem 1.5rem', background: 'var(--bg-section)', borderTop: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <button
                       onClick={() => setPreviewNote(note)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+                      className="btn btn-navy btn-sm"
+                      style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem' }}
                       title="Preview this note inside the website"
                     >
-                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Eye style={{ width: 14, height: 14 }} aria-hidden="true" />
                       <span>Preview</span>
                     </button>
 
-                    {/* Open in Drive Button */}
                     <a
                       href={viewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors shadow-xs"
+                      className="btn btn-outline btn-sm"
+                      style={{ background: '#fff', fontSize: '0.75rem' }}
                       title="Open in Google Drive"
                       aria-label={`Open ${note.title} in Google Drive`}
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
-                      <span className="hidden sm:inline">Drive</span>
+                      <ExternalLink style={{ width: 14, height: 14, color: 'var(--blue)' }} aria-hidden="true" />
+                      <span className="hide-mobile">Drive</span>
                     </a>
 
-                    {/* Direct Download Button */}
                     <a
                       href={downloadUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-colors shadow-xs"
+                      className="btn btn-outline btn-sm"
+                      style={{ background: '#fff', padding: '0.375rem 0.5rem' }}
                       title="Download PDF directly"
                       aria-label={`Download ${note.title}`}
                     >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Download style={{ width: 14, height: 14 }} aria-hidden="true" />
                     </a>
                   </div>
                 </article>
@@ -627,78 +623,84 @@ export const LearningMaterialPage = () => {
         )}
       </div>
 
-      {/* ─── In-App Google Drive PDF Preview Modal ─── */}
+      {/* In-App Google Drive PDF Preview Modal */}
       {previewNote && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-xs p-3 sm:p-6 transition-all"
+          style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(13,24,41,0.7)', backdropFilter: 'blur(4px)', padding: '1rem' }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="preview-modal-title"
           onClick={() => setPreviewNote(null)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+            className="card"
+            style={{ width: '100%', maxWidth: 1024, height: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: 'var(--shadow-xl)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50 flex-shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
-                  <FileText className="w-4 h-4" />
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', background: 'var(--bg-section)', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 'var(--r-md)', background: 'var(--blue-50)', color: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <FileText style={{ width: 17, height: 17 }} />
                 </div>
-                <div className="min-w-0">
+                <div style={{ minWidth: 0 }}>
                   <h3
                     id="preview-modal-title"
-                    className="text-sm sm:text-base font-bold text-slate-900 truncate"
+                    style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                   >
                     {previewNote.title}
                   </h3>
-                  <p className="text-xs text-slate-500 truncate">{previewNote.fileName}</p>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewNote.fileName}</p>
                 </div>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
                 <a
                   href={`https://drive.google.com/file/d/${previewNote.driveId}/view?usp=sharing`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-xs"
+                  className="btn btn-outline btn-sm"
+                  style={{ background: '#fff', fontSize: '0.75rem' }}
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="hidden sm:inline">Open in Drive</span>
+                  <ExternalLink style={{ width: 14, height: 14, color: 'var(--blue)' }} />
+                  <span className="hide-mobile">Open in Drive</span>
                 </a>
                 <a
                   href={`https://drive.google.com/uc?export=download&id=${previewNote.driveId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors shadow-xs"
+                  className="btn btn-navy btn-sm"
+                  style={{ fontSize: '0.75rem' }}
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Download</span>
+                  <Download style={{ width: 14, height: 14 }} />
+                  <span className="hide-mobile">Download</span>
                 </a>
                 <button
                   onClick={() => setPreviewNote(null)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                  className="btn-ghost"
+                  style={{ padding: '0.4rem', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   aria-label="Close preview"
                 >
-                  <X className="w-5 h-5" />
+                  <X style={{ width: 20, height: 20 }} />
                 </button>
               </div>
             </div>
 
-            {/* Modal Body: Embedded Google Drive Preview */}
-            <div className="flex-1 bg-slate-100 relative">
+            <div style={{ flex: 1, background: 'var(--bg-subtle)', position: 'relative' }}>
               <iframe
                 src={`https://drive.google.com/file/d/${previewNote.driveId}/preview`}
                 title={`Preview of ${previewNote.title}`}
-                className="w-full h-full border-0"
+                style={{ width: '100%', height: '100%', border: 0 }}
                 allow="autoplay"
               />
             </div>
           </div>
         </div>
       )}
+
+      <style>{`
+        @media (min-width: 640px)  { .notes-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+        @media (min-width: 1024px) { .notes-grid { grid-template-columns: repeat(3, 1fr) !important; } }
+      `}</style>
     </div>
   );
 };

@@ -2,65 +2,104 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
 
 const AuthContext = createContext(null);
+const AUTH_TOKEN_KEY = 'placement_auth_token';
+const LEGACY_ADMIN_TOKEN_KEY = 'placement_admin_token';
+
+function getStoredToken() {
+  return (
+    localStorage.getItem(AUTH_TOKEN_KEY) ||
+    localStorage.getItem(LEGACY_ADMIN_TOKEN_KEY)
+  );
+}
+
+function saveToken(token) {
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
+  localStorage.setItem(LEGACY_ADMIN_TOKEN_KEY, token);
+}
+
+function clearToken() {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_ADMIN_TOKEN_KEY);
+}
 
 export const AuthProvider = ({ children }) => {
-  const [admin, setAdmin] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('placement_admin_token'));
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() => getStoredToken());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const verifyAdmin = async () => {
-      const storedToken = localStorage.getItem('placement_admin_token');
+    const verifySession = async () => {
+      const storedToken = getStoredToken();
       if (storedToken) {
         try {
-          const res = await api.getAdminProfile();
+          const res = await api.getAuthProfile();
           if (res.success && res.data) {
-            setAdmin(res.data);
+            setUser(res.data);
           } else {
-            logout();
+            clearToken();
+            setToken(null);
+            setUser(null);
           }
         } catch (error) {
           console.warn('Session expired or invalid token');
-          logout();
+          clearToken();
+          setToken(null);
+          setUser(null);
         }
       }
       setLoading(false);
     };
 
-    verifyAdmin();
+    verifySession();
   }, []);
 
-  const login = async (email, password) => {
-    const res = await api.adminLogin(email, password);
+  const login = async (loginId, password) => {
+    const res = await api.login(loginId, password);
     if (res.success && res.data?.token) {
-      localStorage.setItem('placement_admin_token', res.data.token);
+      saveToken(res.data.token);
       setToken(res.data.token);
-      setAdmin(res.data);
+      setUser(res.data);
       return res;
     }
     throw new Error(res.message || 'Login failed');
   };
 
   const logout = () => {
-    localStorage.removeItem('placement_admin_token');
+    api.logoutRequest().catch(() => {});
+    clearToken();
     setToken(null);
-    setAdmin(null);
+    setUser(null);
   };
 
   const updateAdmin = (updatedData) => {
-    setAdmin((prev) => ({ ...prev, ...updatedData }));
+    setUser((prev) => ({ ...prev, ...updatedData }));
   };
+
+  const markPasswordChanged = () => {
+    setUser((prev) => (prev ? { ...prev, mustChangePassword: false } : prev));
+  };
+
+  const role = user?.role || null;
+  const isAuthenticated = !!token && !!user;
+  const isAdmin = isAuthenticated && role === 'admin';
+  const isUser = isAuthenticated && role === 'user';
 
   return (
     <AuthContext.Provider
       value={{
-        admin,
+        user,
+        admin: user,
+        role,
         token,
         loading,
-        isAuthenticated: !!token,
+        isAuthenticated,
+        isAdmin,
+        isUser,
+        mustChangePassword: Boolean(user?.mustChangePassword),
         login,
         logout,
         updateAdmin,
+        markPasswordChanged,
       }}
     >
       {children}

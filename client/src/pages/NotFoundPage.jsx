@@ -1,49 +1,44 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Building2, BookOpen, ArrowLeft } from 'lucide-react';
+import { Home, Building2, BookOpen } from 'lucide-react';
 
 export const NotFoundPage = () => {
   return (
-    <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 text-center py-16">
-      {/* 404 Number */}
-      <div className="relative mb-6">
+    <div style={{ background: 'var(--bg-page)', minHeight: '75vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '4rem 1.25rem', textAlign: 'center' }} className="page-fade-in">
+      <div style={{ marginBottom: '1.25rem' }}>
         <span
-          className="text-8xl sm:text-9xl font-extrabold select-none"
-          style={{ color: '#eff6ff', WebkitTextStroke: '2px #bfdbfe' }}
+          style={{
+            fontSize: 'clamp(5rem, 12vw, 7.5rem)',
+            fontWeight: 800,
+            lineHeight: 1,
+            color: 'rgba(26,39,68,0.06)',
+            WebkitTextStroke: '2px rgba(26,39,68,0.18)',
+            userSelect: 'none',
+          }}
           aria-hidden="true"
         >
           404
         </span>
       </div>
 
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight">
+      <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, color: 'var(--text-900)', marginBottom: '0.625rem' }}>
         Page Not Found
       </h1>
-      <p className="text-sm text-slate-500 max-w-sm mb-8 leading-relaxed">
+      <p style={{ fontSize: '0.9375rem', color: 'var(--text-500)', maxWidth: 380, marginBottom: '2rem', lineHeight: 1.65 }}>
         The placement resource or page you're looking for doesn't exist or has been moved.
       </p>
 
-      {/* Actions */}
-      <div className="flex flex-col sm:flex-row items-center gap-3">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5"
-        >
-          <Home className="w-4 h-4" aria-hidden="true" />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
+        <Link to="/" className="btn btn-navy">
+          <Home style={{ width: 16, height: 16 }} aria-hidden="true" />
           <span>Return Home</span>
         </Link>
-        <Link
-          to="/companies"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all hover:-translate-y-0.5"
-        >
-          <Building2 className="w-4 h-4" aria-hidden="true" />
+        <Link to="/companies" className="btn btn-outline" style={{ background: '#fff' }}>
+          <Building2 style={{ width: 16, height: 16 }} aria-hidden="true" />
           <span>Browse Companies</span>
         </Link>
-        <Link
-          to="/learning-material"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all hover:-translate-y-0.5"
-        >
-          <BookOpen className="w-4 h-4" aria-hidden="true" />
+        <Link to="/learning-material" className="btn btn-outline" style={{ background: '#fff' }}>
+          <BookOpen style={{ width: 16, height: 16 }} aria-hidden="true" />
           <span>View Resources</span>
         </Link>
       </div>

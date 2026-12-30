@@ -8,10 +8,11 @@ import { Footer } from './components/Footer';
 import { LoadingSpinner } from './components/LoadingSpinner';
 
 // ── Eagerly loaded admin/auth pages ──────────────────────────────────────────
-import { AdminLoginPage }      from './pages/AdminLoginPage';
-import { AdminDashboardPage }  from './pages/AdminDashboardPage';
+import { LoginPage }            from './pages/LoginPage';
+import { ChangePasswordPage }   from './pages/ChangePasswordPage';
+import { AdminDashboardPage }   from './pages/AdminDashboardPage';
 import { AdminCompanyEditPage } from './pages/AdminCompanyEditPage';
-import { AdminAnalyticsPage }  from './pages/AdminAnalyticsPage';
+import { AdminAnalyticsPage }   from './pages/AdminAnalyticsPage';
 
 // ── Telemetry & Analytics ───────────────────────────────────────────────────
 import { VisitorTracker }       from './components/VisitorTracker';
@@ -30,10 +31,20 @@ const NotFoundPage         = lazy(() => import('./pages/NotFoundPage').then(m =>
 
 // ── Protected admin route ─────────────────────────────────────────────────────
 const ProtectedRoute = ({ children }) => {
+  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <PageFallback />;
+  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return children;
+};
+
+// ── Protected authenticated user route (Admin or Normal User) ─────────────────
+const AuthenticatedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
   if (loading) return <PageFallback />;
-  if (!isAuthenticated) return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
   return children;
 };
 
@@ -53,19 +64,28 @@ const LegacySlugRedirect = () => {
 // ── App shell ─────────────────────────────────────────────────────────────────
 const AppShell = () => {
   const location = useLocation();
+  const { isAuthenticated, mustChangePassword } = useAuth();
   const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (
+    isAuthenticated &&
+    mustChangePassword &&
+    location.pathname !== '/change-password'
+  ) {
+    return <Navigate to="/change-password" replace />;
+  }
 
   if (isAdminRoute) {
     return (
       <div style={{ minHeight: '100vh', background: '#f9fafb' }} className="page-fade-in" key={location.pathname}>
         <Suspense fallback={<PageFallback />}>
           <Routes>
-            <Route path="/admin/login"               element={<AdminLoginPage />} />
+            <Route path="/admin/login"               element={<LoginPage />} />
             <Route path="/admin/dashboard"           element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
             <Route path="/admin/analytics"           element={<ProtectedRoute><AdminAnalyticsPage /></ProtectedRoute>} />
             <Route path="/admin/companies/new"       element={<ProtectedRoute><AdminCompanyEditPage /></ProtectedRoute>} />
             <Route path="/admin/companies/:id/edit"  element={<ProtectedRoute><AdminCompanyEditPage /></ProtectedRoute>} />
-            <Route path="*"                          element={<Navigate to="/admin/login" replace />} />
+            <Route path="*"                          element={<Navigate to="/login" replace />} />
           </Routes>
         </Suspense>
       </div>
@@ -79,6 +99,10 @@ const AppShell = () => {
       <main style={{ flex: 1 }} className="page-fade-in" key={location.pathname}>
         <Suspense fallback={<PageFallback />}>
           <Routes>
+            {/* ── Auth ── */}
+            <Route path="/login"           element={<LoginPage />} />
+            <Route path="/change-password" element={<AuthenticatedRoute><ChangePasswordPage /></AuthenticatedRoute>} />
+
             {/* ── Home ── */}
             <Route path="/"               element={<HomePage />} />
             <Route path="/home"           element={<Navigate to="/" replace />} />

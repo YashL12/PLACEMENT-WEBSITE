@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Building2, SearchX, ChevronLeft, ChevronRight, Search, X,
-  AlertCircle, RotateCcw, Calendar,
+  AlertCircle, RotateCcw,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { CompanyCard } from '../components/CompanyCard';
@@ -11,10 +11,10 @@ import { EmptyState } from '../components/EmptyState';
 import { tracker } from '../services/tracker';
 
 const CATEGORY_TABS = [
-  { label: 'All Seasons',      value: '' },
-  { label: '2024',             value: '2024' },
-  { label: '2025',             value: '2025' },
-  { label: 'Report – 2026',    value: '2026' },
+  { label: 'All Seasons',   value: '' },
+  { label: '2024',          value: '2024' },
+  { label: '2025',          value: '2025' },
+  { label: 'Report – 2026', value: '2026' },
 ];
 
 export const CompaniesPage = () => {
@@ -98,51 +98,50 @@ export const CompaniesPage = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-page)' }}>
+    <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }} className="page-fade-in">
       {/* Page Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="section-eyebrow mb-3">
-            <Building2 className="w-3 h-3" aria-hidden="true" />
+      <div style={{ background: '#fff', borderBottom: '1px solid var(--border-light)', padding: '2.25rem 0 1.75rem' }}>
+        <div className="container">
+          <div className="section-eyebrow" style={{ marginBottom: '0.75rem' }}>
+            <Building2 style={{ width: 12, height: 12 }} aria-hidden="true" />
             Company Directory
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+          <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 800, color: 'var(--text-900)', letterSpacing: '-0.025em', marginBottom: '0.5rem' }}>
             Placement Companies &amp; Interview Processes
           </h1>
-          <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-500)', maxWidth: 640, lineHeight: 1.65 }}>
             Explore authentic multi-round interview breakdowns, round-by-round selection criteria,
             and verified interview questions across 2024, 2025, and Report – 2026.
           </p>
 
-          {/* Three Data Categories Filter Tabs */}
-          <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-1 scrollbar-none">
-            {CATEGORY_TABS.map((tab) => {
-              const isActive = selectedYear === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  onClick={() => handleYearTabClick(tab.value)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap border ${
-                    isActive
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          {/* Category Filter Tabs */}
+          <div style={{ marginTop: '1.375rem', overflowX: 'auto', paddingBottom: 2 }} className="no-scrollbar">
+            <div className="filter-tabs" role="tablist" aria-label="Filter by placement season">
+              {CATEGORY_TABS.map((tab) => {
+                const isActive = selectedYear === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleYearTabClick(tab.value)}
+                    className={`filter-tab${isActive ? ' active' : ''}`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Main Content */}
+      <div className="container" style={{ padding: '2rem 1.25rem 3.5rem' }}>
         {/* Search Bar */}
-        <div className="mb-6">
-          <div className="relative flex items-center bg-white rounded-2xl border border-slate-200 shadow-sm focus-within:border-blue-400 focus-within:shadow-md focus-within:shadow-blue-50 transition-all duration-200 p-1.5">
-            <div className="pl-3 text-slate-400 flex items-center pointer-events-none" aria-hidden="true">
-              <Search className="w-5 h-5" />
-            </div>
+        <div style={{ marginBottom: '1.25rem' }}>
+          <div className="search-bar" style={{ padding: '0.375rem 0.5rem 0.375rem 1rem' }}>
+            <Search style={{ width: 18, height: 18, color: 'var(--text-400)', flexShrink: 0, marginRight: '0.625rem' }} aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -155,76 +154,78 @@ export const CompaniesPage = () => {
                 }
               }}
               placeholder="Search by company name or alias — TSS, RKIT, TatvaSoft, Kevit, eSparkBiz..."
-              className="flex-1 px-3 py-2.5 text-slate-900 placeholder-slate-400 text-sm bg-transparent focus:outline-none"
               aria-label="Search companies"
               role="searchbox"
+              style={{ padding: '0.45rem 0' }}
             />
             {searchQuery && (
               <button
                 onClick={handleClearFilters}
-                className="flex-shrink-0 mr-1 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                className="btn-ghost"
+                style={{ padding: '0.375rem', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 aria-label="Clear search"
               >
-                <X className="w-4 h-4" />
+                <X style={{ width: 16, height: 16 }} />
               </button>
             )}
           </div>
         </div>
 
-        {/* Results count & Active Category indicator */}
-        <div className="flex items-center justify-between text-xs text-slate-500 font-medium mb-6">
-          <span className="flex items-center gap-2 flex-wrap">
+        {/* Results Count & Active Filter Indicator */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--text-500)', fontWeight: 500, marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             {loading ? 'Searching...' : (
               <>
-                Showing <span className="text-slate-800 font-semibold">{companies.length}</span> of{' '}
-                <span className="text-slate-800 font-semibold">{pagination.total}</span>{' '}
+                Showing <strong style={{ color: 'var(--text-900)' }}>{companies.length}</strong> of{' '}
+                <strong style={{ color: 'var(--text-900)' }}>{pagination.total}</strong>{' '}
                 {pagination.total === 1 ? 'company' : 'companies'}
                 {selectedYear && (
-                  <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold border border-blue-200">
+                  <span className="badge badge-navy">
                     Category: {selectedYear === '2026' ? 'Report – 2026' : selectedYear}
                   </span>
                 )}
-                {searchQuery && <> matching &ldquo;<span className="text-blue-600">{searchQuery}</span>&rdquo;</>}
+                {searchQuery && (
+                  <span>
+                    matching &ldquo;<strong style={{ color: 'var(--blue)' }}>{searchQuery}</strong>&rdquo;
+                  </span>
+                )}
               </>
             )}
           </span>
           {(searchQuery || selectedYear) && (
             <button
               onClick={handleClearFilters}
-              className="text-blue-600 hover:text-blue-800 font-semibold transition-colors cursor-pointer"
+              style={{ color: 'var(--blue)', fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer' }}
             >
               Reset filters
             </button>
           )}
         </div>
 
-        {/* Error state with retry */}
+        {/* Error State */}
         {error && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-2.5 text-xs font-medium">
-              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+          <div className="alert alert-error" style={{ marginBottom: '1.5rem', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+              <AlertCircle style={{ width: 18, height: 18, flexShrink: 0 }} />
               <span>{error}</span>
             </div>
-            <button
-              onClick={fetchCompanies}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-rose-200 hover:bg-rose-100/50 text-rose-800 text-xs font-semibold rounded-lg transition-colors cursor-pointer shadow-2xs"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
+            <button onClick={fetchCompanies} className="btn btn-outline btn-sm" style={{ background: '#fff' }}>
+              <RotateCcw style={{ width: 14, height: 14 }} />
               <span>Retry</span>
             </button>
           </div>
         )}
 
-        {/* Companies grid or skeleton state */}
+        {/* Companies Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="companies-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }}>
             {[1, 2, 3, 4, 5, 6].map((idx) => (
               <CompanyCardSkeleton key={idx} />
             ))}
           </div>
         ) : companies.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="companies-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '1.25rem' }}>
               {companies.map((company) => (
                 <CompanyCard key={company._id} company={company} />
               ))}
@@ -233,43 +234,55 @@ export const CompaniesPage = () => {
             {/* Pagination */}
             {pagination.pages > 1 && (
               <nav
-                className="flex items-center justify-center gap-3 mt-12 pt-6 border-t border-slate-200"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.75rem',
+                  marginTop: '2.75rem',
+                  paddingTop: '1.5rem',
+                  borderTop: '1px solid var(--border-light)',
+                }}
                 aria-label="Pagination"
               >
-                <button
-                  disabled={currentPage <= 1}
-                  onClick={() => {
-                    const newPage = currentPage - 1;
-                    setCurrentPage(newPage);
-                    updateFilters({ page: newPage.toString() });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Previous</span>
-                </button>
+                <div className="pagination">
+                  <button
+                    disabled={currentPage <= 1}
+                    onClick={() => {
+                      const newPage = currentPage - 1;
+                      setCurrentPage(newPage);
+                      updateFilters({ page: newPage.toString() });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="page-btn"
+                    style={{ gap: '0.25rem', padding: '0 0.875rem' }}
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft style={{ width: 15, height: 15 }} />
+                    <span>Previous</span>
+                  </button>
 
-                <span className="text-xs font-medium text-slate-600 bg-white px-4 py-2 rounded-xl border border-slate-200">
-                  Page <span className="text-slate-900 font-bold">{currentPage}</span> of{' '}
-                  <span className="text-slate-900 font-bold">{pagination.pages}</span>
-                </span>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--text-500)', padding: '0 0.75rem', fontWeight: 500 }}>
+                    Page <strong style={{ color: 'var(--text-900)' }}>{currentPage}</strong> of{' '}
+                    <strong style={{ color: 'var(--text-900)' }}>{pagination.pages}</strong>
+                  </span>
 
-                <button
-                  disabled={currentPage >= pagination.pages}
-                  onClick={() => {
-                    const newPage = currentPage + 1;
-                    setCurrentPage(newPage);
-                    updateFilters({ page: newPage.toString() });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
-                  aria-label="Next page"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  <button
+                    disabled={currentPage >= pagination.pages}
+                    onClick={() => {
+                      const newPage = currentPage + 1;
+                      setCurrentPage(newPage);
+                      updateFilters({ page: newPage.toString() });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="page-btn"
+                    style={{ gap: '0.25rem', padding: '0 0.875rem' }}
+                    aria-label="Next page"
+                  >
+                    <span>Next</span>
+                    <ChevronRight style={{ width: 15, height: 15 }} />
+                  </button>
+                </div>
               </nav>
             )}
           </>
@@ -289,6 +302,11 @@ export const CompaniesPage = () => {
           />
         )}
       </div>
+
+      <style>{`
+        @media (min-width: 640px)  { .companies-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+        @media (min-width: 1024px) { .companies-grid { grid-template-columns: repeat(3, 1fr) !important; } }
+      `}</style>
     </div>
   );
 };
