@@ -9,14 +9,14 @@ const {
   uploadCompanyLogo,
   deleteCompany,
 } = require('../controllers/companyController');
-const { protect } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 const { uploadLogo } = require('../middleware/upload');
 const { validateCompany } = require('../validators/companyValidator');
 
-// Public routes
-router.get('/', getCompanies);
-router.get('/stats/summary', getPublicStats);
-router.get('/:id', getCompanyById);
+// Authenticated routes (User or Admin)
+router.get('/', protectUser, getCompanies);
+router.get('/stats/summary', protectUser, getPublicStats);
+router.get('/:id', protectUser, getCompanyById);
 
 // Protected Admin routes
 router.post('/upload-logo', protect, uploadLogo.single('logo'), uploadCompanyLogo);

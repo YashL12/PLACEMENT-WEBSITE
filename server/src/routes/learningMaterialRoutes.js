@@ -8,13 +8,13 @@ const {
   deleteLearningMaterial,
   downloadLearningMaterial,
 } = require('../controllers/learningMaterialController');
-const { protect } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 const { upload } = require('../middleware/upload');
 
-// Public routes
-router.get('/', getLearningMaterials);
-router.get('/:id', getLearningMaterialById);
-router.get('/:id/download', downloadLearningMaterial);
+// Authenticated routes (User or Admin)
+router.get('/', protectUser, getLearningMaterials);
+router.get('/:id', protectUser, getLearningMaterialById);
+router.get('/:id/download', protectUser, downloadLearningMaterial);
 
 // Protected Admin routes
 router.post('/', protect, upload.single('file'), createLearningMaterial);

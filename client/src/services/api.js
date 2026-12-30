@@ -60,6 +60,14 @@ function getAuthHeaders() {
 async function handleResponse(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      typeof window !== 'undefined' &&
+      !String(response.url || '').includes('/auth/login') &&
+      !String(response.url || '').includes('/admin/login')
+    ) {
+      window.dispatchEvent(new Event('auth:expired'));
+    }
     const errorMsg = data.message || `Request failed with status ${response.status}`;
     const err = new Error(errorMsg);
     err.status = response.status;
@@ -73,7 +81,15 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const mergedHeaders = {
+      ...getAuthHeaders(),
+      ...(options.headers || {}),
+    };
+    const res = await fetch(url, {
+      ...options,
+      headers: mergedHeaders,
+      signal: controller.signal,
+    });
     return res;
   } catch (err) {
     if (err.name === 'AbortError') {

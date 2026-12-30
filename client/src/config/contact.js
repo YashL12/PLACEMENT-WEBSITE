@@ -1,12 +1,14 @@
 /**
  * Centralized Admin WhatsApp contact configuration.
- * Set VITE_ADMIN_WHATSAPP_NUMBER in your frontend environment (digits only, with country code, e.g. 9198XXXXXXXX).
+ * Set VITE_ADMIN_WHATSAPP_NUMBER in your frontend environment (digits only, with country code).
  */
 
-const RAW_ADMIN_WHATSAPP_NUMBER = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '';
+const RAW_ADMIN_WHATSAPP_NUMBER = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '916351521549';
 
 // Strip '+', spaces, brackets, hyphens, and any non-digit characters
-export const ADMIN_WHATSAPP_NUMBER = RAW_ADMIN_WHATSAPP_NUMBER.replace(/\D/g, '');
+const cleanedDigits = RAW_ADMIN_WHATSAPP_NUMBER.replace(/\D/g, '');
+export const ADMIN_WHATSAPP_NUMBER =
+  cleanedDigits.length === 10 ? `91${cleanedDigits}` : cleanedDigits;
 
 export const ADMIN_WHATSAPP_MESSAGE =
   'Hello Admin, I want to access GECR Placement Sarthi. Please help me with my login credentials.';

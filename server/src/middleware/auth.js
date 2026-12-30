@@ -100,6 +100,7 @@ const protectUser = async (req, res, next) => {
 
     req.user = user;
     req.role = 'user';
+    req.authUserId = user._id;
     next();
   } catch (error) {
     return res.status(401).json({

@@ -91,21 +91,8 @@ export function setConsent(consented) {
 /**
  * Non-blocking send beacon / fetch helper
  */
-function sendPayload(endpoint, payload, useBeacon = false) {
+function sendPayload(endpoint, payload) {
   if (!hasConsent()) return;
-
-  const url = `${API_BASE_URL}${endpoint}`;
-  const data = JSON.stringify(payload);
-
-  if (useBeacon && typeof navigator !== 'undefined' && navigator.sendBeacon) {
-    try {
-      const blob = new Blob([data], { type: 'application/json' });
-      const sent = navigator.sendBeacon(url, blob);
-      if (sent) return;
-    } catch (e) {
-      // Beacon failed, fallback to fetch keepalive
-    }
-  }
 
   const token = (() => {
     try {
@@ -115,11 +102,16 @@ function sendPayload(endpoint, payload, useBeacon = false) {
     }
   })();
 
+  if (!token) return;
+
+  const url = `${API_BASE_URL}${endpoint}`;
+  const data = JSON.stringify(payload);
+
   fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
     body: data,
     keepalive: true,

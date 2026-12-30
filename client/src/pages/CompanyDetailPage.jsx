@@ -294,7 +294,7 @@ export const CompanyDetailPage = () => {
             </div>
           ) : (
             <div style={{ padding: '1.5rem', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--text-400)', background: 'var(--bg-section)', borderRadius: 'var(--r-lg)', border: '1px dashed var(--border)' }}>
-              No alumni profiles currently registered for {company.name}. Department alumni working here are invited to connect with the Training &amp; Placement cell.
+              No alumni profiles currently registered for {company.name}. Alumni working here are invited to connect with the website administrator.
             </div>
           )}
         </div>

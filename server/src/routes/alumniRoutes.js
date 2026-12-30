@@ -8,11 +8,11 @@ const {
   deleteAlumni,
   toggleFeaturedAlumni,
 } = require('../controllers/alumniController');
-const { protect } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 
-// Public routes
-router.get('/', getAlumni);
-router.get('/:id', getAlumniById);
+// Authenticated routes (User or Admin)
+router.get('/', protectUser, getAlumni);
+router.get('/:id', protectUser, getAlumniById);
 
 // Protected Admin routes
 router.post('/', protect, createAlumni);

@@ -51,6 +51,15 @@ export const AuthProvider = ({ children }) => {
     };
 
     verifySession();
+
+    const handleExpired = () => {
+      clearToken();
+      setToken(null);
+      setUser(null);
+      api.clearCache?.();
+    };
+    window.addEventListener('auth:expired', handleExpired);
+    return () => window.removeEventListener('auth:expired', handleExpired);
   }, []);
 
   const login = async (loginId, password) => {

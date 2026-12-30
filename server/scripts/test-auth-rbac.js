@@ -272,6 +272,41 @@ async function runTests() {
       assert.strictEqual(stubUserForPw.mustChangePassword, false);
       pass('Change password clears mustChangePassword flag');
     }
+
+    // 5. Verify all internal routes reject unauthenticated requests with 401
+    {
+      const req = { headers: {} };
+      const res = mockRes();
+      let nextCalled = false;
+      await protectUser(req, res, () => {
+        nextCalled = true;
+      });
+      assert.strictEqual(nextCalled, false);
+      assert.strictEqual(res.statusCode, 401);
+      pass('protectUser rejects unauthenticated requests with 401');
+    }
+
+    const routeFiles = [
+      '../src/routes/companyRoutes',
+      '../src/routes/experienceRoutes',
+      '../src/routes/roundRoutes',
+      '../src/routes/questionRoutes',
+      '../src/routes/learningMaterialRoutes',
+      '../src/routes/alumniRoutes',
+      '../src/routes/codingQuestionRoutes',
+      '../src/routes/executeRoutes',
+    ];
+    for (const rf of routeFiles) {
+      const router = require(rf);
+      const hasProtectUser =
+        router.stack.some(
+          (layer) =>
+            layer.handle === protectUser ||
+            (layer.route && layer.route.stack.some((s) => s.handle === protectUser))
+        );
+      assert.ok(hasProtectUser, `Expected protectUser middleware on ${rf}`);
+    }
+    pass('All 8 internal API route modules enforce protectUser authentication');
   } finally {
     Admin.findById = origAdminFindById;
     User.findById = origUserFindById;
@@ -288,3 +323,4 @@ runTests().catch((err) => {
   console.error('TEST FAILED:', err);
   process.exit(1);
 });
+

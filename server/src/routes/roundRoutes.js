@@ -6,9 +6,9 @@ const {
   updateRound,
   deleteRound,
 } = require('../controllers/roundController');
-const { protect } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 
-router.get('/', getRounds);
+router.get('/', protectUser, getRounds);
 router.post('/', protect, createRound);
 router.put('/:id', protect, updateRound);
 router.delete('/:id', protect, deleteRound);

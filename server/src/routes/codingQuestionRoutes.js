@@ -7,6 +7,9 @@ const {
   getCodingQuestionBySlug,
   getCodingQuestionSolution,
 } = require('../controllers/codingQuestionController');
+const { protectUser } = require('../middleware/auth');
+
+router.use(protectUser);
 
 // GET /api/coding-questions/meta — reference data + total count (cached)
 router.get('/meta', getCodingMeta);

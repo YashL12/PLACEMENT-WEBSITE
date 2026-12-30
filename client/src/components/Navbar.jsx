@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 
 const NAV_LINKS = [
-  { label: 'Home',      path: '/',                  icon: Home },
+  { label: 'Home',      path: '/home',              icon: Home },
   { label: 'Companies', path: '/companies',          icon: Building2 },
   { label: 'Practice',  path: '/practice',           icon: Code2 },
   { label: 'Alumni',    path: '/alumni',             icon: Users },
@@ -29,7 +29,7 @@ export const Navbar = () => {
   }, []);
 
   const isActive = (path) => {
-    if (path === '/') return location.pathname === '/';
+    if (path === '/home') return location.pathname === '/home' || location.pathname === '/';
     return location.pathname.startsWith(path);
   };
 
@@ -37,7 +37,7 @@ export const Navbar = () => {
     <header className={`navbar${scrolled ? ' scrolled' : ''}`} role="banner">
       <div className="navbar-inner">
         {/* Brand */}
-        <Link to="/" className="nav-brand" aria-label="GECRPlacement – Home">
+        <Link to="/home" className="nav-brand" aria-label="GECRPlacement – Home">
           <div className="nav-brand-logo">
             <img src="/gecr-logo.png" alt="GECR" width="20" height="20" style={{ objectFit: 'contain' }} loading="eager" />
           </div>

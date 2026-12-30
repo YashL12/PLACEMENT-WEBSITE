@@ -29,7 +29,7 @@ export const NotFoundPage = () => {
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
-        <Link to="/" className="btn btn-navy">
+        <Link to="/home" className="btn btn-navy">
           <Home style={{ width: 16, height: 16 }} aria-hidden="true" />
           <span>Return Home</span>
         </Link>

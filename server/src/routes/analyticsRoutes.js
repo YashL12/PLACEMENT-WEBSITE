@@ -23,7 +23,7 @@ const {
   purgeVisitorData,
 } = require('../controllers/analyticsController');
 
-const { protect, optionalAuth } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 const { analyticsTrackingLimiter } = require('../middleware/rateLimiter');
 const {
   validateTrackEvent,
@@ -31,11 +31,11 @@ const {
   validateLeavePage,
 } = require('../validators/analyticsValidator');
 
-// ── Public Anonymous Tracking Endpoints (Throttled & Validated) ──────────────
-router.post('/track', analyticsTrackingLimiter, optionalAuth, validateTrackEvent, trackEvent);
-router.post('/event', analyticsTrackingLimiter, optionalAuth, trackUserEvent);
-router.post('/heartbeat', analyticsTrackingLimiter, optionalAuth, validateHeartbeat, heartbeat);
-router.post('/leave', analyticsTrackingLimiter, validateLeavePage, leavePage);
+// ── Authenticated Telemetry Endpoints (Throttled & Validated) ───────────────
+router.post('/track', analyticsTrackingLimiter, protectUser, validateTrackEvent, trackEvent);
+router.post('/event', analyticsTrackingLimiter, protectUser, trackUserEvent);
+router.post('/heartbeat', analyticsTrackingLimiter, protectUser, validateHeartbeat, heartbeat);
+router.post('/leave', analyticsTrackingLimiter, protectUser, validateLeavePage, leavePage);
 
 // ── Admin Protected Analytics Endpoints ─────────────────────────────────────
 router.get('/dashboard', protect, getDashboardOverview);

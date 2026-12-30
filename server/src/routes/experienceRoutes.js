@@ -7,11 +7,11 @@ const {
   updateExperience,
   deleteExperience,
 } = require('../controllers/experienceController');
-const { protect } = require('../middleware/auth');
+const { protect, protectUser } = require('../middleware/auth');
 
-// Public routes
-router.get('/', getExperiences);
-router.get('/:id', getExperienceById);
+// Authenticated routes (User or Admin)
+router.get('/', protectUser, getExperiences);
+router.get('/:id', protectUser, getExperienceById);
 
 // Protected Admin routes
 router.post('/', protect, createExperience);

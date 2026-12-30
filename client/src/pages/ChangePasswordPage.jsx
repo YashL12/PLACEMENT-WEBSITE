@@ -43,7 +43,7 @@ export const ChangePasswordPage = () => {
         setNewPassword('');
         setConfirmPassword('');
         setTimeout(() => {
-          navigate(isAdmin ? '/admin/dashboard' : '/', { replace: true });
+          navigate(isAdmin ? '/admin/dashboard' : '/home', { replace: true });
         }, 1200);
       }
     } catch (err) {
@@ -189,3 +189,4 @@ export const ChangePasswordPage = () => {
 };
 
 export default ChangePasswordPage;
+
